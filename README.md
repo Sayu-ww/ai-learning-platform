@@ -2,6 +2,8 @@
 
 **Полнофункциональная веб-платформа для совместного обучения с уникальной системой синхронизации видео**
 
+> Для быстрого погружения в структуру проекта и актуальные сведения об исправлениях см. [description/README.md](./description/README.md).
+
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.3-blue)](https://www.typescriptlang.org/)
 [![NestJS](https://img.shields.io/badge/NestJS-10-red)](https://nestjs.com/)
 [![React](https://img.shields.io/badge/React-18-61dafb)](https://react.dev/)

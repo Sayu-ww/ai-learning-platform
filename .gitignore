@@ -1,11 +1,43 @@
-*.log
+# Dependencies
+**/node_modules/
+**/.pnpm-store/
+
+# Environment files (keep example templates)
 .env
-node_modules/
-dist/
-build/
-.DS_Store
-coverage/
+.env.*
+!.env.example
+!.env.*.example
+
+# Build output and test artifacts
+**/dist/
+**/build/
+**/coverage/
+**/.nyc_output/
+**/.vite/
+**/playwright-report/
+**/test-results/
+
+# Local caches and TypeScript build metadata
+**/.cache/
+**/.turbo/
+*.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local AI and editor settings
+**/.claude/settings.local.json
 .idea/
 .vscode/
 *.swp
 *.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
