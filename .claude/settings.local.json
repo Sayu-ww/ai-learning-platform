@@ -1,0 +1,41 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(docker-compose up *)",
+      "Bash(npm run *)",
+      "Bash(curl -s http://localhost:3000/api/docs -o /dev/null)",
+      "Bash(pnpm install *)",
+      "Bash(npm install *)",
+      "Bash(cd backend *)",
+      "Bash(curl -s http://localhost:3000/api/docs -I)",
+      "Bash(curl *)",
+      "Bash(awk '{print $2}')",
+      "Bash(xargs -r kill)",
+      "Bash(netstat -ano)",
+      "Bash(awk '{print $5}')",
+      "Bash(taskkill //F //PID 8260)",
+      "Bash(taskkill //F //PID 10348)",
+      "Bash(npx drizzle-kit *)",
+      "Bash(docker exec learning-platform-postgres *)",
+      "Bash(docker exec *)",
+      "Bash(npx shadcn@latest *)",
+      "Bash(docker-compose ps *)",
+      "Bash(xargs grep -l \"getPublicRooms\\\\|PublicRooms\")",
+      "Bash(lsof -ti:3000,5173)",
+      "Bash(pnpm run *)",
+      "Bash(tasklist //FI \"PID eq 14364\" //FO CSV //NH)",
+      "Bash(wmic process *)",
+      "Bash(grep -v \"^$\")",
+      "Bash(powershell.exe *)",
+      "Bash(taskkill *)",
+      "Bash(corepack pnpm *)",
+      "Bash(tasklist //FI \"PID eq 23612\" //NH)",
+      "Bash(cat)",
+      "Read(//tmp/**)",
+      "Bash(PGPASSWORD=platform_password psql *)",
+      "Bash(npx tsx *)",
+      "Bash(npm list *)",
+      "Bash(pnpm add *)"
+    ]
+  }
+}
