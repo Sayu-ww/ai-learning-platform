@@ -1,0 +1,81 @@
+import { CalendarDays, Mail, ShieldCheck, UserRound } from 'lucide-react';
+import { useCurrentUserQuery } from '@units/auth';
+import { Card, CardContent, CardHeader, CardTitle } from '@shared/ui';
+
+export default function ProfilePage() {
+  const { data: account, isLoading } = useCurrentUserQuery();
+
+  const name = account?.profile?.displayName || account?.user?.email?.split('@')[0] || 'Learner';
+
+  return (
+    <div className="space-y-8">
+      <header>
+        <p className="text-primary text-sm font-medium">Your account</p>
+        <h1 className="mt-1 text-3xl font-semibold tracking-tight">Profile</h1>
+        <p className="text-muted-foreground mt-2 text-sm leading-6">
+          The details associated with your learning account.
+        </p>
+      </header>
+
+      <Card className="max-w-3xl rounded-3xl">
+        <CardHeader className="border-b p-5 sm:p-7">
+          <div className="flex items-center gap-4">
+            <span className="bg-accent text-accent-foreground grid size-14 shrink-0 place-items-center rounded-2xl">
+              <UserRound className="size-6" />
+            </span>
+            <div className="min-w-0">
+              <CardTitle className="truncate text-xl">
+                {isLoading ? 'Loading profile...' : name}
+              </CardTitle>
+              <p className="text-muted-foreground mt-1 text-sm">
+                {account?.user?.role || 'Learner'}
+              </p>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="grid gap-5 p-5 sm:grid-cols-2 sm:p-7">
+          <div className="flex min-w-0 items-start gap-3">
+            <Mail className="text-muted-foreground mt-0.5 size-4 shrink-0" />
+            <div className="min-w-0">
+              <p className="text-muted-foreground text-xs font-medium uppercase tracking-wide">
+                Email
+              </p>
+              <p className="mt-1 truncate text-sm font-medium">
+                {account?.user?.email || 'Not available'}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-start gap-3">
+            <ShieldCheck className="text-muted-foreground mt-0.5 size-4 shrink-0" />
+            <div>
+              <p className="text-muted-foreground text-xs font-medium uppercase tracking-wide">
+                Account type
+              </p>
+              <p className="mt-1 text-sm font-medium capitalize">
+                {account?.user?.role || 'Learner'}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-start gap-3 sm:col-span-2">
+            <CalendarDays className="text-muted-foreground mt-0.5 size-4 shrink-0" />
+            <div>
+              <p className="text-muted-foreground text-xs font-medium uppercase tracking-wide">
+                Member since
+              </p>
+              <p className="mt-1 text-sm font-medium">
+                {account?.user?.createdAt
+                  ? new Intl.DateTimeFormat('en', { dateStyle: 'long' }).format(
+                      new Date(account.user.createdAt),
+                    )
+                  : 'Not available'}
+              </p>
+            </div>
+          </div>
+          <p className="text-muted-foreground text-sm leading-6 sm:col-span-2">
+            Profile editing will be available in a future update.
+          </p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

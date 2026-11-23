@@ -1,0 +1,41 @@
+{
+  "version": "5",
+  "dialect": "pg",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1795077529198,
+      "tag": "0000_same_hairball",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1795078812216,
+      "tag": "0001_jittery_korvac",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1795087569003,
+      "tag": "0002_loose_nemesis",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1795090000000,
+      "tag": "0003_private_library_projects",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1795100000000,
+      "tag": "0004_project_room_video_items",
+      "breakpoints": true
+    }
+  ]
+}

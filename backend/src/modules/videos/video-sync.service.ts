@@ -22,7 +22,7 @@ export class VideoSyncService {
       return existing;
     }
 
-    const [state] = await this.db
+    await this.db
       .insert(schema.videoSyncState)
       .values({
         roomId,
@@ -30,7 +30,15 @@ export class VideoSyncService {
         currentTime: 0,
         isPlaying: false,
       })
-      .returning();
+      .onConflictDoNothing({ target: schema.videoSyncState.roomId });
+
+    const state = await this.db.query.videoSyncState.findFirst({
+      where: eq(schema.videoSyncState.roomId, roomId),
+    });
+
+    if (!state) {
+      throw new Error(`Could not initialize video sync state for room ${roomId}`);
+    }
 
     return state;
   }
@@ -47,6 +55,14 @@ export class VideoSyncService {
     return state;
   }
 
+  async ensureCanControl(roomId: string, userId: string) {
+    const role = await this.roomsService.getParticipantRole(roomId, userId);
+
+    if (!['owner', 'admin', 'moderator'].includes(role || '')) {
+      throw new ForbiddenException('Only room moderators and admins can control video sync');
+    }
+  }
+
   async updateSyncState(
     roomId: string,
     userId: string,
@@ -56,11 +72,8 @@ export class VideoSyncService {
       isPlaying?: boolean;
     },
   ) {
-    const role = await this.roomsService.getParticipantRole(roomId, userId);
-
-    if (!['owner', 'admin'].includes(role || '')) {
-      throw new ForbiddenException('Only room admins can control video sync');
-    }
+    await this.ensureCanControl(roomId, userId);
+    await this.getSyncState(roomId);
 
     const [updated] = await this.db
       .update(schema.videoSyncState)
@@ -71,6 +84,10 @@ export class VideoSyncService {
       })
       .where(eq(schema.videoSyncState.roomId, roomId))
       .returning();
+
+    if (!updated) {
+      throw new Error(`Could not update video sync state for room ${roomId}`);
+    }
 
     return updated;
   }
@@ -96,7 +113,7 @@ export class VideoSyncService {
       return state;
     }
 
-    const updates: any = { isPlaying };
+    const updates: { isPlaying: boolean; currentTime?: number } = { isPlaying };
     if (currentTime !== undefined) {
       updates.currentTime = currentTime;
     }

@@ -155,6 +155,8 @@ export class VideoSyncGateway {
     const userId = client.userId;
 
     try {
+      await this.videoSyncService.ensureCanControl(roomId, userId);
+
       // Get current state first to check time
       const state = await this.videoSyncService.getSyncState(roomId);
 
@@ -207,6 +209,11 @@ export class VideoSyncGateway {
   ) {
     const { roomId } = data;
 
+    const isParticipant = await this.roomsService.isParticipant(roomId, client.userId);
+    if (!isParticipant) {
+      return { error: 'Not a participant' };
+    }
+
     const state = await this.videoSyncService.getSyncState(roomId);
 
     return {
@@ -214,5 +221,35 @@ export class VideoSyncGateway {
       currentTime: state.currentTime,
       isPlaying: state.isPlaying,
     };
+  }
+
+  @SubscribeMessage('video:ended')
+  async handleVideoEnded(
+    @ConnectedSocket() client: AuthenticatedSocket,
+    @MessageBody() data: { roomId: string; videoId: string },
+  ) {
+    try {
+      const video = await this.roomsService.advanceVideoQueue(
+        data.roomId,
+        client.userId,
+        data.videoId,
+      );
+      if (!video) {
+        return { success: true, advanced: false };
+      }
+
+      this.server.to(data.roomId).emit('room:video-changed', {
+        videoUrl: video.url,
+        videoSource: video.source,
+        videoId: video.videoId,
+        autoplay: true,
+        changedBy: client.userId,
+      });
+      this.server.to(data.roomId).emit('room:video-queue-updated', { roomId: data.roomId });
+
+      return { success: true, advanced: true };
+    } catch (error) {
+      return { error: error instanceof Error ? error.message : 'Could not advance video queue' };
+    }
   }
 }

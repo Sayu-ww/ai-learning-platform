@@ -1,0 +1,49 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { authApi } from '../api/auth.api';
+import { useAuthStore } from './store/auth.store';
+import type { LoginRequest, RegisterRequest } from '../type/auth.types';
+
+export const useLogin = () => {
+  const setTokens = useAuthStore((state) => state.setTokens);
+  const setUser = useAuthStore((state) => state.setUser);
+
+  return useMutation({
+    mutationFn: (data: LoginRequest) => authApi.login(data),
+    onSuccess: (response) => {
+      setTokens(response.accessToken, response.refreshToken);
+      setUser(response.user);
+    },
+  });
+};
+
+export const useRegister = () => {
+  const setTokens = useAuthStore((state) => state.setTokens);
+  const setUser = useAuthStore((state) => state.setUser);
+
+  return useMutation({
+    mutationFn: (data: RegisterRequest) => authApi.register(data),
+    onSuccess: (response) => {
+      setTokens(response.accessToken, response.refreshToken);
+      setUser(response.user);
+    },
+  });
+};
+
+export const useLogout = () => {
+  const queryClient = useQueryClient();
+  const refreshToken = useAuthStore((state) => state.refreshToken);
+  const logout = useAuthStore((state) => state.logout);
+
+  return useMutation({
+    mutationFn: () => {
+      if (!refreshToken) {
+        return Promise.resolve();
+      }
+      return authApi.logout(refreshToken);
+    },
+    onSettled: () => {
+      logout();
+      queryClient.clear();
+    },
+  });
+};

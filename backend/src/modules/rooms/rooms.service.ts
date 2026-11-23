@@ -6,7 +6,7 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { DATABASE_CONNECTION, type Database } from '@database/database.module';
-import { eq, and, desc } from 'drizzle-orm';
+import { eq, and, desc, asc, inArray } from 'drizzle-orm';
 import * as schema from '@database/schemas';
 
 @Injectable()
@@ -238,19 +238,41 @@ export class RoomsService {
             profile: true,
           },
         },
+        attachments: {
+          with: {
+            file: true,
+          },
+        },
       },
       orderBy: [desc(schema.messages.createdAt)],
       limit: 100,
     });
 
     console.log(`Retrieved ${messages.length} messages for room ${roomId}`);
-    return messages.reverse();
+    return messages.reverse().map(({ attachments, ...message }) => ({
+      ...message,
+      attachments: attachments.map(({ file, ...attachment }) => ({
+        ...attachment,
+        file: file
+          ? {
+              id: file.id,
+              filename: file.filename,
+              mimeType: file.mimeType,
+              size: file.size,
+            }
+          : null,
+      })),
+    }));
   }
 
-  async sendRoomMessage(roomId: string, userId: string, content: string) {
+  async sendRoomMessage(roomId: string, userId: string, content: string, fileIds: string[] = []) {
     const normalizedContent = content.trim();
-    if (!normalizedContent) {
+    const uniqueFileIds = [...new Set(fileIds)];
+    if (!normalizedContent && uniqueFileIds.length === 0) {
       throw new BadRequestException('Message cannot be empty');
+    }
+    if (uniqueFileIds.length > 10) {
+      throw new BadRequestException('A message can contain up to 10 files');
     }
 
     const isParticipant = await this.isParticipant(roomId, userId);
@@ -262,18 +284,39 @@ export class RoomsService {
       throw new ForbiddenException('Join the room to send messages');
     }
 
-    const [message] = await this.db
-      .insert(schema.messages)
-      .values({
-        roomId,
-        senderId: userId,
-        content: normalizedContent,
-      })
-      .returning();
+    const [message] = await this.db.transaction(async (tx) => {
+      if (uniqueFileIds.length) {
+        const ownedFiles = await tx
+          .select({ id: schema.files.id })
+          .from(schema.files)
+          .where(and(eq(schema.files.uploadedBy, userId), inArray(schema.files.id, uniqueFileIds)));
+        if (ownedFiles.length !== uniqueFileIds.length) {
+          throw new BadRequestException('One or more attachments are not in your library');
+        }
+      }
+
+      const [created] = await tx
+        .insert(schema.messages)
+        .values({
+          roomId,
+          senderId: userId,
+          content: normalizedContent,
+        })
+        .returning();
+      if (uniqueFileIds.length) {
+        await tx.insert(schema.messageAttachments).values(
+          uniqueFileIds.map((fileId) => ({
+            messageId: created.id,
+            fileId,
+          })),
+        );
+      }
+      return [created];
+    });
 
     console.log(`User ${userId} sent message ${message.id} to room ${roomId}`);
 
-    return this.db.query.messages.findFirst({
+    const result = await this.db.query.messages.findFirst({
       where: eq(schema.messages.id, message.id),
       with: {
         sender: {
@@ -281,12 +324,57 @@ export class RoomsService {
             profile: true,
           },
         },
+        attachments: {
+          with: {
+            file: true,
+          },
+        },
       },
     });
+    if (!result) {
+      throw new Error(`Created message ${message.id} could not be loaded`);
+    }
+
+    const { attachments, ...messageData } = result;
+    return {
+      ...messageData,
+      attachments: attachments.map(({ file, ...attachment }) => ({
+        ...attachment,
+        file: file
+          ? {
+              id: file.id,
+              filename: file.filename,
+              mimeType: file.mimeType,
+              size: file.size,
+            }
+          : null,
+      })),
+    };
   }
 
   async createInvite(roomId: string, invitedUserId: string, invitedBy: string) {
     await this.checkPermission(roomId, invitedBy, ['owner', 'admin', 'moderator']);
+
+    const user = await this.db.query.users.findFirst({
+      where: eq(schema.users.id, invitedUserId),
+    });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    if (await this.isParticipant(roomId, invitedUserId)) {
+      throw new BadRequestException('User is already a room participant');
+    }
+
+    const existingInvite = await this.db.query.roomInvites.findFirst({
+      where: and(
+        eq(schema.roomInvites.roomId, roomId),
+        eq(schema.roomInvites.invitedUserId, invitedUserId),
+      ),
+    });
+    if (existingInvite) {
+      return existingInvite;
+    }
 
     const [invite] = await this.db
       .insert(schema.roomInvites)
@@ -361,25 +449,39 @@ export class RoomsService {
   async setCurrentVideo(roomId: string, userId: string, videoUrl: string) {
     await this.checkPermission(roomId, userId, ['owner', 'admin', 'moderator']);
 
-    // Парсим URL видео
     const videoInfo = this.parseVideoUrl(videoUrl);
 
     if (!videoInfo) {
       throw new BadRequestException('Invalid video URL');
     }
 
-    const [updated] = await this.db
-      .update(schema.rooms)
-      .set({
-        currentVideoUrl: videoUrl,
-        currentVideoSource: videoInfo.source,
-        currentVideoId: videoInfo.videoId,
-        updatedAt: new Date(),
-      })
-      .where(eq(schema.rooms.id, roomId))
-      .returning();
+    return this.db.transaction(async (tx) => {
+      const [updated] = await tx
+        .update(schema.rooms)
+        .set({
+          currentVideoUrl: videoUrl,
+          currentVideoSource: videoInfo.source,
+          currentVideoId: videoInfo.videoId,
+          updatedAt: new Date(),
+        })
+        .where(eq(schema.rooms.id, roomId))
+        .returning();
 
-    return updated;
+      if (!updated) {
+        throw new NotFoundException('Room not found');
+      }
+
+      await tx
+        .delete(schema.roomVideoQueue)
+        .where(
+          and(
+            eq(schema.roomVideoQueue.roomId, roomId),
+            eq(schema.roomVideoQueue.videoId, videoInfo.videoId),
+          ),
+        );
+
+      return updated;
+    });
   }
 
   async getCurrentVideo(roomId: string) {
@@ -394,6 +496,141 @@ export class RoomsService {
       source: room.currentVideoSource,
       videoId: room.currentVideoId,
     };
+  }
+
+  async getRoomVideoQueue(roomId: string, userId: string) {
+    if (!(await this.isParticipant(roomId, userId))) {
+      throw new ForbiddenException('Join the room to view its video queue');
+    }
+
+    return this.db
+      .select()
+      .from(schema.roomVideoQueue)
+      .where(eq(schema.roomVideoQueue.roomId, roomId))
+      .orderBy(asc(schema.roomVideoQueue.createdAt), asc(schema.roomVideoQueue.id));
+  }
+
+  async addVideoToQueue(roomId: string, userId: string, videoUrl: string) {
+    if (!(await this.isParticipant(roomId, userId))) {
+      throw new ForbiddenException('Join the room to add videos to its queue');
+    }
+
+    const videoInfo = this.parseVideoUrl(videoUrl);
+    if (!videoInfo) {
+      throw new BadRequestException('Invalid video URL');
+    }
+
+    return this.db.transaction(async (tx) => {
+      const [room] = await tx
+        .select()
+        .from(schema.rooms)
+        .where(eq(schema.rooms.id, roomId))
+        .for('update');
+
+      if (!room) {
+        throw new NotFoundException('Room not found');
+      }
+      if (room.currentVideoId === videoInfo.videoId) {
+        throw new BadRequestException('This video is already playing');
+      }
+
+      const [queuedVideo] = await tx
+        .insert(schema.roomVideoQueue)
+        .values({
+          roomId,
+          videoUrl,
+          videoSource: videoInfo.source,
+          videoId: videoInfo.videoId,
+          addedBy: userId,
+        })
+        .onConflictDoNothing()
+        .returning();
+
+      if (!queuedVideo) {
+        throw new BadRequestException('This video is already in the queue');
+      }
+
+      return queuedVideo;
+    });
+  }
+
+  async removeVideoFromQueue(roomId: string, queueItemId: string, userId: string) {
+    const role = await this.getParticipantRole(roomId, userId);
+    if (!role) {
+      throw new ForbiddenException('Join the room to manage its video queue');
+    }
+
+    const [queuedVideo] = await this.db
+      .select()
+      .from(schema.roomVideoQueue)
+      .where(
+        and(eq(schema.roomVideoQueue.id, queueItemId), eq(schema.roomVideoQueue.roomId, roomId)),
+      );
+
+    if (!queuedVideo) {
+      throw new NotFoundException('Queued video not found');
+    }
+
+    const canManageQueue = ['owner', 'admin', 'moderator'].includes(role);
+    if (!canManageQueue && queuedVideo.addedBy !== userId) {
+      throw new ForbiddenException('You can only remove videos you added');
+    }
+
+    await this.db.delete(schema.roomVideoQueue).where(eq(schema.roomVideoQueue.id, queueItemId));
+  }
+
+  async advanceVideoQueue(roomId: string, userId: string, expectedVideoId: string | null) {
+    await this.checkPermission(roomId, userId, ['owner', 'admin', 'moderator']);
+
+    return this.db.transaction(async (tx) => {
+      const [room] = await tx
+        .select()
+        .from(schema.rooms)
+        .where(eq(schema.rooms.id, roomId))
+        .for('update');
+
+      if (!room) {
+        throw new NotFoundException('Room not found');
+      }
+      if ((room.currentVideoId ?? null) !== expectedVideoId) {
+        return null;
+      }
+
+      const [nextVideo] = await tx
+        .select()
+        .from(schema.roomVideoQueue)
+        .where(eq(schema.roomVideoQueue.roomId, roomId))
+        .orderBy(asc(schema.roomVideoQueue.createdAt), asc(schema.roomVideoQueue.id))
+        .limit(1);
+
+      if (!nextVideo) {
+        return null;
+      }
+
+      const [updatedRoom] = await tx
+        .update(schema.rooms)
+        .set({
+          currentVideoUrl: nextVideo.videoUrl,
+          currentVideoSource: nextVideo.videoSource,
+          currentVideoId: nextVideo.videoId,
+          updatedAt: new Date(),
+        })
+        .where(eq(schema.rooms.id, roomId))
+        .returning();
+
+      await tx.delete(schema.roomVideoQueue).where(eq(schema.roomVideoQueue.id, nextVideo.id));
+
+      if (!updatedRoom) {
+        throw new Error(`Could not advance video queue for room ${roomId}`);
+      }
+
+      return {
+        url: nextVideo.videoUrl,
+        source: nextVideo.videoSource,
+        videoId: nextVideo.videoId,
+        autoplay: true,
+      };
+    });
   }
 
   private parseVideoUrl(url: string): { source: string; videoId: string } | null {
@@ -414,20 +651,6 @@ export class RoomsService {
         const videoId = urlObj.searchParams.get('v') || (isVideoPath ? segments[1] : undefined);
         if (videoId) {
           return { source: 'youtube', videoId };
-        }
-      }
-
-      if (hostname === 'vimeo.com' || hostname.endsWith('.vimeo.com')) {
-        const videoId = segments[segments.length - 1];
-        if (videoId) {
-          return { source: 'vimeo', videoId };
-        }
-      }
-
-      if (hostname === 'rutube.ru' || hostname.endsWith('.rutube.ru')) {
-        const match = urlObj.pathname.match(/\/video\/([a-zA-Z0-9]+)/);
-        if (match && match[1]) {
-          return { source: 'rutube', videoId: match[1] };
         }
       }
 
@@ -459,7 +682,13 @@ export class RoomsService {
     return participant?.role;
   }
 
-  async saveVideoProgress(roomId: string, userId: string, videoId: string, currentTime: number, duration?: number) {
+  async saveVideoProgress(
+    roomId: string,
+    userId: string,
+    videoId: string,
+    currentTime: number,
+    duration?: number,
+  ) {
     // Check if user is a participant
     if (!(await this.isParticipant(roomId, userId))) {
       throw new ForbiddenException('Not a participant of this room');

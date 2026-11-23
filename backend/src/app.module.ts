@@ -8,6 +8,8 @@ import { RoomsModule } from './modules/rooms/rooms.module';
 import { VideosModule } from './modules/videos/videos.module';
 import { GatewaysModule } from './gateways/gateways.module';
 import { FriendsModule } from './modules/friends/friends.module';
+import { FilesModule } from './modules/files/files.module';
+import { ProjectsModule } from './modules/projects/projects.module';
 
 @Module({
   imports: [
@@ -27,6 +29,8 @@ import { FriendsModule } from './modules/friends/friends.module';
     RoomsModule,
     VideosModule,
     FriendsModule,
+    FilesModule,
+    ProjectsModule,
     GatewaysModule,
   ],
 })

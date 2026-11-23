@@ -36,6 +36,7 @@ docker-compose ps
 ```
 
 Должны быть активны:
+
 - `learning-platform-postgres` на порту 5432
 - `learning-platform-redis` на порту 6379
 - `learning-platform-minio` на портах 9000/9001
@@ -53,9 +54,12 @@ cp .env.example .env
 Сгенерируйте и примените миграции:
 
 ```bash
-pnpm db:generate
 pnpm db:migrate
 ```
+
+`db:migrate` применяет включённые в репозиторий миграции. Перед запуском проверьте `DATABASE_URL`
+в `.env`, чтобы не применить изменения к другой базе. `pnpm db:generate` используйте только
+после изменения Drizzle-схемы и проверки созданной миграции.
 
 Запустите backend:
 
@@ -123,30 +127,15 @@ pnpm db:studio
 
 Откроется веб-интерфейс на https://local.drizzle.studio
 
-### Прямое применение схем (dev only)
-
-Для быстрого прототипирования:
-
-```bash
-pnpm db:push
-```
-
-⚠️ Не используйте в продакшене! Это пропускает систему миграций.
-
 ## MinIO (файловое хранилище)
 
-MinIO Console доступен на http://localhost:9001
+MinIO нужен для запуска backend и работы с файлами. Console доступен на http://localhost:9001.
 
-Логин: `minioadmin`
-Пароль: `minioadmin123`
-
-Создайте bucket `uploads` при первом запуске:
-
-1. Откройте http://localhost:9001
-2. Войдите с указанными учётными данными
-3. Перейдите в Buckets → Create Bucket
-4. Имя: `uploads`
-5. Нажмите Create
+Локальные credentials Compose (`minioadmin` / `minioadmin123`) предназначены только для
+разработки. Укажите `MINIO_ENDPOINT`, `MINIO_PORT`, credentials и `MINIO_BUCKET` в
+`backend/.env`; backend создаёт bucket автоматически. Для production задайте отдельные секреты.
+Размер файла ограничен 100 МБ. ИИ анализирует изображения и текстовые файлы; остальные типы
+хранятся и передаются как вложения без разбора содержимого.
 
 ## Тестирование
 
@@ -325,6 +314,7 @@ git push origin feature/your-feature-name
 ```
 
 Используйте conventional commits:
+
 - `feat:` - новая функция
 - `fix:` - исправление бага
 - `docs:` - документация

@@ -1,4 +1,6 @@
-# Project Status - Final Update
+# Historical Project Status (Outdated)
+
+> This is an old snapshot, not the current project status. Its completion percentages and claims that room/video features are fully working are not verified and should not be used. See [README.md](./README.md) and [description/FIXES.md](./description/FIXES.md) for the current status.
 
 ## ✅ Completed: ~43% Overall Progress
 

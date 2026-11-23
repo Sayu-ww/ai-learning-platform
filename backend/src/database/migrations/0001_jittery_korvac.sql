@@ -1,0 +1,1 @@
+ALTER TABLE "video_sync_state" ALTER COLUMN "current_time_position" SET DATA TYPE double precision;

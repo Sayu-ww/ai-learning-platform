@@ -42,12 +42,14 @@ cp .env.example .env
 docker-compose up -d
 ```
 
-4. Сгенерируйте и примените миграции:
+4. Примените миграции:
 
 ```bash
-pnpm db:generate
 pnpm db:migrate
 ```
+
+Перед применением проверьте `DATABASE_URL` в `.env`. Генерируйте новую миграцию через
+`pnpm db:generate` только после изменения Drizzle-схемы и проверки созданного SQL.
 
 5. Запустите сервер разработки:
 
@@ -75,7 +77,6 @@ pnpm start:prod       # Запуск продакшн версии
 ```bash
 pnpm db:generate      # Генерация миграций из схем
 pnpm db:migrate       # Применение миграций
-pnpm db:push          # Прямое применение схем (dev only)
 pnpm db:studio        # Запуск Drizzle Studio
 ```
 

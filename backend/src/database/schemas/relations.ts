@@ -1,8 +1,17 @@
 import { relations } from 'drizzle-orm';
 import { boardObjects, boards } from './board.schema';
-import { messages } from './chat.schema';
+import { messageAttachments, messages } from './chat.schema';
+import { files } from './files.schema';
 import { profiles } from './profiles.schema';
-import { roomInvites, roomParticipants, rooms, userVideoProgress } from './rooms.schema';
+import { projectItems, projects } from './projects.schema';
+import { courses, lessons } from './courses.schema';
+import {
+  roomInvites,
+  roomParticipants,
+  roomVideoQueue,
+  rooms,
+  userVideoProgress,
+} from './rooms.schema';
 import { users } from './users.schema';
 
 export const boardsRelations = relations(boards, ({ one, many }) => ({
@@ -46,6 +55,19 @@ export const roomsRelations = relations(rooms, ({ many }) => ({
   participants: many(roomParticipants),
   videoProgress: many(userVideoProgress),
   invites: many(roomInvites),
+  videoQueue: many(roomVideoQueue),
+  projectItems: many(projectItems),
+}));
+
+export const roomVideoQueueRelations = relations(roomVideoQueue, ({ one }) => ({
+  room: one(rooms, {
+    fields: [roomVideoQueue.roomId],
+    references: [rooms.id],
+  }),
+  addedBy: one(users, {
+    fields: [roomVideoQueue.addedBy],
+    references: [users.id],
+  }),
 }));
 
 export const roomInvitesRelations = relations(roomInvites, ({ one }) => ({
@@ -85,7 +107,7 @@ export const userVideoProgressRelations = relations(userVideoProgress, ({ one })
   }),
 }));
 
-export const messagesRelations = relations(messages, ({ one }) => ({
+export const messagesRelations = relations(messages, ({ one, many }) => ({
   room: one(rooms, {
     fields: [messages.roomId],
     references: [rooms.id],
@@ -94,4 +116,73 @@ export const messagesRelations = relations(messages, ({ one }) => ({
     fields: [messages.senderId],
     references: [users.id],
   }),
+  attachments: many(messageAttachments),
+}));
+
+export const filesRelations = relations(files, ({ one, many }) => ({
+  owner: one(users, {
+    fields: [files.uploadedBy],
+    references: [users.id],
+  }),
+  attachments: many(messageAttachments),
+  projectItems: many(projectItems),
+}));
+
+export const messageAttachmentsRelations = relations(messageAttachments, ({ one }) => ({
+  message: one(messages, {
+    fields: [messageAttachments.messageId],
+    references: [messages.id],
+  }),
+  file: one(files, {
+    fields: [messageAttachments.fileId],
+    references: [files.id],
+  }),
+}));
+
+export const projectsRelations = relations(projects, ({ one, many }) => ({
+  owner: one(users, {
+    fields: [projects.ownerId],
+    references: [users.id],
+  }),
+  items: many(projectItems),
+}));
+
+export const projectItemsRelations = relations(projectItems, ({ one }) => ({
+  project: one(projects, {
+    fields: [projectItems.projectId],
+    references: [projects.id],
+  }),
+  file: one(files, {
+    fields: [projectItems.fileId],
+    references: [files.id],
+  }),
+  message: one(messages, {
+    fields: [projectItems.messageId],
+    references: [messages.id],
+  }),
+  course: one(courses, {
+    fields: [projectItems.courseId],
+    references: [courses.id],
+  }),
+  lesson: one(lessons, {
+    fields: [projectItems.lessonId],
+    references: [lessons.id],
+  }),
+  room: one(rooms, {
+    fields: [projectItems.roomId],
+    references: [rooms.id],
+  }),
+}));
+
+export const coursesRelations = relations(courses, ({ many }) => ({
+  lessons: many(lessons),
+  projectItems: many(projectItems),
+}));
+
+export const lessonsRelations = relations(lessons, ({ one, many }) => ({
+  course: one(courses, {
+    fields: [lessons.courseId],
+    references: [courses.id],
+  }),
+  projectItems: many(projectItems),
 }));

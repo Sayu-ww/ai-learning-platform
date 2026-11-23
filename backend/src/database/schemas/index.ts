@@ -8,4 +8,5 @@ export * from './board.schema';
 export * from './chat.schema';
 export * from './notifications.schema';
 export * from './files.schema';
+export * from './projects.schema';
 export * from './relations';

@@ -1,65 +1,26 @@
 # Collaborative Learning Platform
 
-**Полнофункциональная веб-платформа для совместного обучения с уникальной системой синхронизации видео**
+**Веб-платформа для совместного обучения в комнатах**
 
-> Для быстрого погружения в структуру проекта и актуальные сведения об исправлениях см. [description/README.md](./description/README.md).
+> Проект находится в разработке. Наличие кода для функции не означает, что весь её сценарий проверен end-to-end. Актуальный статус приведён ниже.
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.3-blue)](https://www.typescriptlang.org/)
 [![NestJS](https://img.shields.io/badge/NestJS-10-red)](https://nestjs.com/)
 [![React](https://img.shields.io/badge/React-18-61dafb)](https://react.dev/)
-[![Status](https://img.shields.io/badge/Status-40%25%20Complete-orange)]()
+[![Status](https://img.shields.io/badge/Status-in%20development-orange)](<>)
 
 ---
 
-## 🚀 Особенности
+## Возможности проекта
 
-### ✅ Реализовано (40%)
+- Аутентификация с JWT и обновлением токенов.
+- Публичные и приватные комнаты с ролями и управлением участниками.
+- YouTube-плеер с независимым режимом и командами синхронизации.
+- Голосовой чат на WebRTC.
+- Личная файловая библиотека на MinIO и приватные проекты для учебных материалов.
+- Backend-модули для пользователей, комнат, видео, друзей, файлов и проектов; Socket.IO для комнат, доски и голоса.
 
-- **Полная система аутентификации**
-  - Регистрация с валидацией
-  - JWT токены + Refresh tokens
-  - Автоматическое обновление токенов
-  - Безопасное хранение паролей (bcrypt)
-
-- **Система комнат**
-  - Публичные и приватные комнаты
-  - Роли: owner, admin, moderator, participant
-  - Приглашения пользователей
-  - Real-time обновления участников
-
-- **🌟 Уникальная синхронизация видео**
-  - **Independent mode** (по умолчанию) - каждый смотрит в своём темпе
-  - **Synchronized mode** - администратор может синхронизировать всех
-  - **"Gather All"** - собрать всех участников на конкретном моменте видео
-  - **"Pause All"** - поставить на паузу всем участникам
-  - Переключение между режимами на лету
-  - Server-authoritative state (нет рассинхронизации)
-
-- **Мультиисточники видео**
-  - YouTube
-  - Vimeo
-  - RuTube
-  - Internet Archive
-
-- **Real-time инфраструктура**
-  - WebSocket с JWT аутентификацией
-  - Уведомления о присоединении/выходе
-  - Синхронизация состояния видео
-  - Reconnection handling
-
-- **Система друзей**
-  - Отправка заявок
-  - Принятие/отклонение
-  - Список друзей
-
-### ⏳ В разработке (60%)
-
-- Chat с привязкой к таймкодам
-- Интерактивная доска (Canvas)
-- Голосовая связь (mediasoup)
-- Курсы и уроки
-- AI-интеграция
-- Файловое хранилище
+Этот список описывает назначение и код проекта, а не процент готовности. Статус проверенных сценариев указан в разделе [Статус функций](#статус-функций).
 
 ---
 
@@ -68,14 +29,9 @@
 ```
 ┌─────────────────────────────────────────────────────┐
 │                   Frontend (React)                  │
-│  ┌─────────┐  ┌─────────┐  ┌──────────────────┐   │
-│  │ Auth    │  │ Rooms   │  │ Video Sync       │   │
-│  │ Store   │  │ Store   │  │ (Unique!)        │   │
-│  └─────────┘  └─────────┘  └──────────────────┘   │
-│         │            │                 │            │
-│         └────────────┴─────────────────┘            │
-│                      │                              │
-│              Socket.IO Client                       │
+│  FSD: app / pages / widgets / units / shared        │
+│  Zustand (auth) · TanStack Query (server state)     │
+│  Socket.IO Client · Axios                           │
 └──────────────────────┼──────────────────────────────┘
                        │
                   WebSocket
@@ -85,31 +41,26 @@
 │  ┌──────────────────┴───────────────────────┐      │
 │  │  WebSocket Gateways                      │      │
 │  │  - Rooms Gateway                         │      │
-│  │  - Video Sync Gateway (Unique!)          │      │
+│  │  - Video Sync Gateway                   │      │
 │  └──────────────────┬───────────────────────┘      │
 │                     │                               │
 │  ┌──────────────────┴───────────────────────┐      │
 │  │  REST API Modules                        │      │
 │  │  - Auth  - Rooms  - Videos               │      │
-│  │  - Users - Friends                       │      │
+│  │  - Users - Friends - Files - Projects    │      │
 │  └──────────────────┬───────────────────────┘      │
 │                     │                               │
 │              Drizzle ORM                            │
 └──────────────────────┼──────────────────────────────┘
                        │
-                  PostgreSQL
+           PostgreSQL · MinIO (private files)
 ```
 
 ---
 
-## 🎯 Уникальная фича: Видео синхронизация
+## Сценарий синхронизации YouTube-видео
 
-### Проблема традиционных "watch party" приложений:
-- Всегда синхронизированы = нельзя учиться в своём темпе
-- Сложно вернуться к важному моменту
-- Преподаватель не может контролировать внимание группы
-
-### Наше решение:
+Код предусматривает два режима: независимое воспроизведение и синхронизированное управление модератором. Фактический статус проверки см. в разделе «Статус функций».
 
 ```typescript
 // По умолчанию - каждый смотрит сам
@@ -131,6 +82,7 @@ MODE: independent
 ```
 
 **WebSocket события:**
+
 ```typescript
 // Admin commands
 video:gather-all    // Sync everyone to timestamp
@@ -147,6 +99,7 @@ video:state-changed // Broadcast to all
 ## 📦 Технологический стек
 
 ### Backend
+
 ```json
 {
   "framework": "NestJS 10",
@@ -162,6 +115,7 @@ video:state-changed // Broadcast to all
 ```
 
 ### Frontend
+
 ```json
 {
   "framework": "React 18",
@@ -181,68 +135,72 @@ video:state-changed // Broadcast to all
 ## 🚀 Быстрый старт
 
 ### Требования
+
 - Node.js >= 20
 - PostgreSQL 16 (или Docker)
+- MinIO (через Docker Compose или самостоятельную установку)
 - pnpm
 
 ### Установка
 
 ```bash
-# 1. Клонировать репозиторий
+# Клонируйте репозиторий и перейдите в его корень
 git clone <repo-url>
 cd ai-learning-platform
 
-# 2. Backend
-cd backend
+# Остальные команды выполняйте из корня репозитория
 pnpm install
-cp .env.example .env
-# Настройте DATABASE_URL в .env
-
-# 3. Применить миграции
-pnpm db:generate
-pnpm db:migrate
-
-# 4. Запустить backend
-pnpm start:dev
-# Backend: http://localhost:3000
-# API Docs: http://localhost:3000/api/docs
-
-# 5. Frontend (в новом терминале)
-cd frontend
-pnpm install
-cp .env.example .env
-pnpm dev
-# Frontend: http://localhost:5173
+pnpm --dir backend install
+pnpm --dir frontend install
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+# Укажите DATABASE_URL в backend/.env
 ```
 
 ### С Docker (опционально)
 
 ```bash
-docker-compose up -d
-cd backend && pnpm db:migrate
-cd frontend && pnpm dev
+# Из корня репозитория
+pnpm docker:up
+# Дождитесь готовности PostgreSQL, затем примените уже созданные миграции
+pnpm db:migrate
 ```
+
+Без Docker запустите PostgreSQL 16 самостоятельно и настройте `DATABASE_URL` в `backend/.env`.
+Для файлов и вложений также должен быть доступен MinIO; параметры `MINIO_*` находятся в `backend/.env`.
+Bucket из `MINIO_BUCKET` создаётся backend автоматически. Миграции уже включены в репозиторий —
+после проверки `DATABASE_URL` примените их командой `pnpm db:migrate`. Не запускайте миграцию,
+пока не убедитесь, что подключаетесь к нужной базе.
+
+Файлы хранятся приватно в MinIO, метаданные — в PostgreSQL. Максимум — 100 МБ на файл и 10
+вложений в одном сообщении. Вложения доступны в чатах комнаты и с ИИ; ИИ передаёт провайдеру
+изображения до 5 МБ (не более трёх) и текстовые файлы в пределах 256 КБ суммарно. Другие файлы
+можно хранить и скачивать, но ИИ их не анализирует. Файлы, добавленные к сообщению комнаты,
+попадают в личную библиотеку отправителя; участник комнаты может сохранить доступное вложение
+в свою библиотеку. Проекты приватны и поддерживают файлы, заметки, сообщения комнаты, ответы ИИ
+и ссылки на курсы/уроки.
+
+Запустите backend и frontend из корня репозитория:
+
+```bash
+pnpm dev
+```
+
+- Backend: http://localhost:3000
+- API Docs: http://localhost:3000/api/docs
+- Frontend: http://localhost:5173
 
 ---
 
-## 📊 Прогресс разработки
+## Статус функций
 
-| Модуль | Статус | Прогресс |
-|--------|--------|----------|
-| Инфраструктура | ✅ | 100% |
-| Аутентификация | ✅ | 100% |
-| Пользователи | ✅ | 100% |
-| Комнаты | ✅ | 100% |
-| **Видео Sync** | ✅ | 100% |
-| Друзья | ✅ | 100% |
-| Чат | ⏳ | 0% |
-| Доска | ⏳ | 0% |
-| Голос | ⏳ | 0% |
-| Курсы | ⏳ | 0% |
-| AI | ⏳ | 0% |
-| Файлы | ⏳ | 0% |
-
-**Общий прогресс: 40%**
+| Функция                          | Состояние                                                     |
+| -------------------------------- | ------------------------------------------------------------- |
+| Голосовой чат                    | Работает (подтверждено пользователем)                         |
+| Синхронизация YouTube-видео      | Исправления внесены; нужна проверка с несколькими участниками |
+| Приглашения и выход из комнаты   | Исправления внесены; нужна проверка полного сценария          |
+| Вложения, личные файлы и проекты | Реализованы; миграция и ручная проверка ещё не выполнены      |
+| Остальные модули                 | Статус не подтверждён                                         |
 
 ---
 
@@ -250,7 +208,7 @@ cd frontend && pnpm dev
 
 - [ARCHITECTURE.md](./ARCHITECTURE.md) - Детальная архитектура системы
 - [DEVELOPMENT.md](./DEVELOPMENT.md) - Руководство разработчика
-- [STATUS.md](./STATUS.md) - Текущий статус и прогресс
+- [STATUS.md](./STATUS.md) - Исторический снимок статуса (устарел)
 - [QUICK_START.md](./QUICK_START.md) - Быстрый старт без Docker
 
 ---
@@ -270,26 +228,37 @@ cd frontend && pnpm dev
 ## 🌍 Интернационализация
 
 Поддержка языков:
+
 - 🇬🇧 English
 - 🇷🇺 Русский
 
 ---
 
-## 📝 API Endpoints (45+)
+## Основные API endpoints
 
 <details>
 <summary>Развернуть список</summary>
 
-**Authentication (5)**
+**Authentication**
+
 ```
 POST   /api/auth/register
 POST   /api/auth/login
 POST   /api/auth/refresh
 POST   /api/auth/logout
-GET    /api/users/me
 ```
 
-**Rooms (14)**
+**Users**
+
+```
+GET    /api/users/me
+GET    /api/users/search
+GET    /api/users/:id
+PUT    /api/users/me/profile
+```
+
+**Rooms**
+
 ```
 POST   /api/rooms
 GET    /api/rooms/public
@@ -297,24 +266,50 @@ GET    /api/rooms/my
 GET    /api/rooms/:id
 PUT    /api/rooms/:id
 DELETE /api/rooms/:id
+POST   /api/rooms/:id/join
 GET    /api/rooms/:id/participants
 POST   /api/rooms/:id/participants/:userId
 DELETE /api/rooms/:id/participants/:userId
 PUT    /api/rooms/:id/participants/:userId/role
 POST   /api/rooms/:id/invites/:userId
 GET    /api/rooms/invites/my
-POST   /api/rooms/invites/:id/accept
-DELETE /api/rooms/invites/:id
+POST   /api/rooms/invites/:inviteId/accept
+DELETE /api/rooms/invites/:inviteId
+POST   /api/rooms/:id/video
+GET    /api/rooms/:id/video
+POST   /api/rooms/:id/messages
+GET    /api/rooms/:id/messages
+POST   /api/rooms/:id/video/progress
+GET    /api/rooms/:id/video/:videoId/progress
 ```
 
-**Videos (3)**
+**Files and projects**
+
+```
+POST   /api/files/upload
+GET    /api/files/my
+GET    /api/files/:fileId/download
+POST   /api/files/:fileId/save
+DELETE /api/files/:fileId
+GET    /api/projects/resources/courses
+GET    /api/projects
+POST   /api/projects
+GET    /api/projects/:projectId
+POST   /api/projects/:projectId/items
+DELETE /api/projects/:projectId/items/:itemId
+DELETE /api/projects/:projectId
+```
+
+**Videos**
+
 ```
 POST   /api/videos
 GET    /api/videos/:id
 GET    /api/videos/room/:roomId/sync-state
 ```
 
-**Friends (6)**
+**Friends**
+
 ```
 GET    /api/friends
 GET    /api/friends/requests
@@ -328,31 +323,38 @@ DELETE /api/friends/:friendId
 
 ---
 
-## 🎮 WebSocket Events (15+)
+## Основные WebSocket events
 
 <details>
 <summary>Развернуть список</summary>
 
 **Rooms**
-```typescript
-room:join           // Join room
-room:leave          // Leave room
-room:user-joined    // Notification
-room:user-left      // Notification
+
+```text
+room:join
+room:leave
+room:message
+room:messages-updated
+room:user-joined
+room:user-left
+room:video-changed
+room:invite-created
 ```
 
-**Video Sync (Unique!)**
-```typescript
-video:play          // Play video
-video:pause         // Pause video
-video:seek          // Seek to time
-video:gather-all    // Admin: sync all to timestamp
-video:pause-all     // Admin: pause everyone
-video:sync-enable   // Enable sync mode
-video:sync-disable  // Disable sync mode
-video:state-changed // State broadcast
-video:seek-to       // Server command to seek
-video:get-state     // Get current state
+**Video Sync**
+
+```text
+video:play
+video:pause
+video:seek
+video:gather-all
+video:pause-all
+video:sync-disable
+video:sync-enabled
+video:sync-disabled
+video:state-changed
+video:seek-to
+video:get-state
 ```
 
 </details>
@@ -362,29 +364,14 @@ video:get-state     // Get current state
 ## 🧪 Тестирование
 
 ```bash
-# Backend tests
-cd backend
-pnpm test           # Unit tests
-pnpm test:e2e       # E2E tests
-pnpm test:cov       # Coverage
+# Из корня репозитория
+pnpm test:backend
+pnpm test:frontend
 
-# Frontend tests
-cd frontend
-pnpm test           # Unit tests
-pnpm test:e2e       # Playwright E2E
+# E2E и coverage backend
+pnpm --dir backend test:e2e
+pnpm --dir backend test:cov
 ```
-
----
-
-## 📈 Статистика проекта
-
-- **Файлов создано:** 100+
-- **Строк кода:** ~9,000+
-- **Модулей backend:** 6/15
-- **API endpoints:** 45+
-- **WebSocket events:** 15+
-- **Компонентов React:** 15+
-- **Прогресс:** 40%
 
 ---
 
@@ -406,7 +393,7 @@ MIT
 
 ## 👨‍💻 Автор
 
-Проект создан как демонстрация full-stack разработки с уникальной системой видео-синхронизации для образовательных целей.
+Проект создаётся как образовательная full-stack платформа.
 
 ---
 
@@ -418,4 +405,4 @@ MIT
 
 ---
 
-*Последнее обновление: 2026-11-13*
+_Последнее обновление: 2026-11-13_

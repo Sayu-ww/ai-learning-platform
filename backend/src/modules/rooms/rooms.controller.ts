@@ -18,6 +18,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CreateRoomDto, UpdateRoomDto, UpdateParticipantRoleDto } from './dto/rooms.dto';
 import { SendRoomMessageDto } from './dto/send-room-message.dto';
 import { SetRoomVideoDto } from './dto/set-room-video.dto';
+import { AdvanceVideoQueueDto } from './dto/advance-video-queue.dto';
 import { SaveVideoProgressDto } from './dto/video-progress.dto';
 import { RoomsGateway } from '@gateways/rooms.gateway';
 import type { AuthenticatedRequest } from '@common/types/authenticated-request';
@@ -92,6 +93,7 @@ export class RoomsController {
       videoId: result.currentVideoId,
       changedBy: req.user.userId,
     });
+    await this.roomsGateway.notifyRoomUpdate(id, 'room:video-queue-updated', { roomId: id });
 
     return result;
   }
@@ -101,6 +103,62 @@ export class RoomsController {
   @ApiResponse({ status: 200, description: 'Current video retrieved' })
   async getRoomVideo(@Param('id') id: string) {
     return this.roomsService.getCurrentVideo(id);
+  }
+
+  @Get(':id/video/queue')
+  @ApiOperation({ summary: 'Get the room video queue' })
+  async getRoomVideoQueue(@Request() req: AuthenticatedRequest, @Param('id') id: string) {
+    return this.roomsService.getRoomVideoQueue(id, req.user.userId);
+  }
+
+  @Post(':id/video/queue')
+  @ApiOperation({ summary: 'Add a video to the room queue' })
+  async addVideoToQueue(
+    @Request() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto: SetRoomVideoDto,
+  ) {
+    const queuedVideo = await this.roomsService.addVideoToQueue(id, req.user.userId, dto.videoUrl);
+    await this.roomsGateway.notifyRoomUpdate(id, 'room:video-queue-updated', { roomId: id });
+    return queuedVideo;
+  }
+
+  @Delete(':id/video/queue/:queueItemId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Remove a video from the room queue' })
+  async removeVideoFromQueue(
+    @Request() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Param('queueItemId') queueItemId: string,
+  ) {
+    await this.roomsService.removeVideoFromQueue(id, queueItemId, req.user.userId);
+    await this.roomsGateway.notifyRoomUpdate(id, 'room:video-queue-updated', { roomId: id });
+  }
+
+  @Post(':id/video/queue/next')
+  @ApiOperation({ summary: 'Play the next queued video' })
+  async advanceVideoQueue(
+    @Request() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto: AdvanceVideoQueueDto,
+  ) {
+    const video = await this.roomsService.advanceVideoQueue(
+      id,
+      req.user.userId,
+      dto.currentVideoId ?? null,
+    );
+    if (video) {
+      await this.roomsGateway.notifyRoomUpdate(id, 'room:video-changed', {
+        videoUrl: video.url,
+        videoSource: video.source,
+        videoId: video.videoId,
+        autoplay: true,
+        changedBy: req.user.userId,
+      });
+      await this.roomsGateway.notifyRoomUpdate(id, 'room:video-queue-updated', { roomId: id });
+    }
+
+    return { video, advanced: Boolean(video) };
   }
 
   @Post(':id/join')
@@ -133,7 +191,12 @@ export class RoomsController {
     @Param('id') id: string,
     @Body() dto: SendRoomMessageDto,
   ) {
-    const message = await this.roomsService.sendRoomMessage(id, req.user.userId, dto.content);
+    const message = await this.roomsService.sendRoomMessage(
+      id,
+      req.user.userId,
+      dto.content ?? '',
+      dto.fileIds ?? [],
+    );
     await this.roomsGateway.notifyRoomUpdate(id, 'room:messages-updated', { roomId: id });
     return message;
   }
@@ -181,7 +244,12 @@ export class RoomsController {
     @Param('id') id: string,
     @Param('userId') userId: string,
   ) {
-    return this.roomsService.createInvite(id, userId, req.user.userId);
+    const invite = await this.roomsService.createInvite(id, userId, req.user.userId);
+    this.roomsGateway.notifyUser(userId, 'room:invite-created', {
+      inviteId: invite.id,
+      roomId: invite.roomId,
+    });
+    return invite;
   }
 
   @Get(':id')
