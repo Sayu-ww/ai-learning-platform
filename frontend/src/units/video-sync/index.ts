@@ -1,20 +1,20 @@
-export { default as VideoPlayer } from './ui/VideoPlayer';
-export { default as VideoQueue } from './ui/VideoQueue';
+export { default as VideoPlayer } from './ui/video-player.component';
+export { default as VideoQueue } from './ui/video-queue.component';
 export { videoApi } from './api/video.api';
 export {
   useRoomVideoQuery,
   useRoomVideoQueueQuery,
   useVideoProgressQuery,
   videoQueryKeys,
-} from './service/query/video-queries';
+} from './service/query/video.query';
 export {
   useAddVideoToQueueMutation,
   useAdvanceVideoQueueMutation,
   useRemoveVideoFromQueueMutation,
   useSaveVideoProgressMutation,
   useSetRoomVideoMutation,
-} from './service/mutation/video-mutations';
-export { parseVideoUrl } from './lib/parse-video-url';
+} from './service/mutation/video.mutation';
+export { parseVideoUrl } from './lib/parse-video-url.util';
 export type {
   RoomVideoResponse,
   RoomVideoQueueItem,
@@ -25,4 +25,4 @@ export type {
   VideoSyncSnapshot,
   VideoSyncEvent,
   VideoSyncState,
-} from './type/video.types';
+} from './type/video.type';

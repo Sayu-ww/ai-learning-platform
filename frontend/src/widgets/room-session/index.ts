@@ -1,1 +1,1 @@
-export { RoomSession } from './ui/RoomSession';
+export { RoomSession } from './ui/room-session.component';

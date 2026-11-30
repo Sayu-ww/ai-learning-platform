@@ -1,3 +1,3 @@
-export { ThemeProvider } from './theme-provider';
-export { useTheme } from './use-theme';
-export type { Theme, ThemeContextValue } from './theme-context';
+export { ThemeProvider } from './theme-provider.provider';
+export { useTheme } from './use-theme.hook';
+export type { Theme, ThemeContextValue } from './theme.context';

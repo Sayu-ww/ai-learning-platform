@@ -1,1 +1,1 @@
-export { RoomsDashboard } from './ui/RoomsDashboard';
+export { RoomsDashboard } from './ui/rooms-dashboard.component';

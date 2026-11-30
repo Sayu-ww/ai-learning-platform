@@ -1,5 +1,5 @@
 import { apiClient } from '@shared/api';
-import type { RoomMessage } from '../type/chat.types';
+import type { RoomMessage } from '../type/chat.type';
 
 export const chatApi = {
   getRoomMessages: async (roomId: string): Promise<RoomMessage[]> => {

@@ -1,1 +1,1 @@
-export { default as VoiceChat } from './ui/VoiceChat';
+export { default as VoiceChat } from './ui/voice-chat.component';

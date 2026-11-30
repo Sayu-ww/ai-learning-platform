@@ -1,2 +1,2 @@
-export { default as AppShell } from './ui/AppShell';
-export { Brand, NavigationLinks } from './ui/WorkspaceNavigation';
+export { default as AppShell } from './ui/app-shell.component';
+export { Brand, NavigationLinks } from './ui/workspace-navigation.component';

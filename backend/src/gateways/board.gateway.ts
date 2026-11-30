@@ -32,6 +32,11 @@ interface DrawAction {
   userId: string;
 }
 
+interface BoardScene {
+  elements: unknown[];
+  files: Record<string, unknown>;
+}
+
 @WebSocketGateway({
   cors: {
     origin: process.env.FRONTEND_URL || 'http://localhost:5173',
@@ -43,7 +48,52 @@ export class BoardGateway {
   @WebSocketServer()
   server: Server;
 
+  private readonly roomScenes = new Map<string, BoardScene>();
+
   constructor(private roomsService: RoomsService) {}
+
+  @SubscribeMessage('board:sync-request')
+  async handleSyncRequest(
+    @ConnectedSocket() client: AuthenticatedSocket,
+    @MessageBody() data: { roomId: string },
+  ) {
+    const { roomId } = data;
+    if (!roomId || !(await this.roomsService.isParticipant(roomId, client.userId))) {
+      return { error: 'Not a participant' };
+    }
+
+    const scene = this.roomScenes.get(roomId);
+    client.emit('board:scene', {
+      roomId,
+      elements: scene?.elements ?? [],
+      files: scene?.files ?? {},
+      hasScene: Boolean(scene),
+    });
+    return { success: true };
+  }
+
+  @SubscribeMessage('board:scene')
+  async handleScene(
+    @ConnectedSocket() client: AuthenticatedSocket,
+    @MessageBody() data: { roomId: string; elements: unknown[]; files: Record<string, unknown> },
+  ) {
+    const { roomId, elements, files } = data;
+    if (!roomId || !(await this.roomsService.isParticipant(roomId, client.userId))) {
+      return { error: 'Not a participant' };
+    }
+    if (!Array.isArray(elements) || elements.length > 10_000 || !files || typeof files !== 'object') {
+      return { error: 'Invalid board scene' };
+    }
+
+    const scene = { elements, files };
+    if (Buffer.byteLength(JSON.stringify(scene), 'utf8') > 900_000) {
+      return { error: 'Board scene is too large to sync' };
+    }
+
+    this.roomScenes.set(roomId, scene);
+    client.to(roomId).emit('board:scene', { roomId, ...scene, hasScene: true });
+    return { success: true };
+  }
 
   @SubscribeMessage('board:draw')
   async handleDraw(

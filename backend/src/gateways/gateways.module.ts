@@ -4,6 +4,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { RoomsGateway } from './rooms.gateway';
 import { VideoSyncGateway } from './video-sync.gateway';
 import { BoardGateway } from './board.gateway';
+import { CodeGateway } from './code.gateway';
 import { VoiceGateway } from './voice.gateway';
 import { RoomsModule } from '@modules/rooms/rooms.module';
 import { VideosModule } from '@modules/videos/videos.module';
@@ -24,7 +25,7 @@ import { WsJwtGuard } from './guards/ws-jwt.guard';
       inject: [ConfigService],
     }),
   ],
-  providers: [RoomsGateway, VideoSyncGateway, BoardGateway, VoiceGateway, WsJwtGuard],
-  exports: [RoomsGateway, VideoSyncGateway, BoardGateway, VoiceGateway],
+  providers: [RoomsGateway, VideoSyncGateway, BoardGateway, CodeGateway, VoiceGateway, WsJwtGuard],
+  exports: [RoomsGateway, VideoSyncGateway, BoardGateway, CodeGateway, VoiceGateway],
 })
 export class GatewaysModule {}

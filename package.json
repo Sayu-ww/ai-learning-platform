@@ -8,7 +8,7 @@
     "build:backend": "cd backend && pnpm build",
     "build:frontend": "cd frontend && pnpm build",
     "build": "pnpm build:backend && pnpm build:frontend",
-    "docker:up": "docker compose up -d",
+    "docker:up": "docker compose up -d --build",
     "docker:down": "docker compose down",
     "docker:logs": "docker compose logs -f",
     "db:migrate": "cd backend && pnpm db:migrate",

@@ -16,14 +16,14 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "baseUrl": ".",
+    "rootDirs": [".", "./.react-router/types"],
     "paths": {
       "@app/*": ["./src/app/*"],
-      "@pages/*": ["./src/pages/*"],
       "@widgets/*": ["./src/widgets/*"],
       "@units/*": ["./src/units/*"],
       "@shared/*": ["./src/shared/*"]
     }
   },
-  "include": ["src"],
+  "include": ["src", ".react-router/types"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

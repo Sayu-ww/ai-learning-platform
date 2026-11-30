@@ -1,0 +1,1 @@
+export { RoomCodeEditor } from './ui/room-code-editor.component';

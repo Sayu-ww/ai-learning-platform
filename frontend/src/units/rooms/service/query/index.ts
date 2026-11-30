@@ -5,4 +5,4 @@ export {
   useRoomInvitesQuery,
   useRoomParticipantsQuery,
   useRoomQuery,
-} from './room-queries';
+} from './room.query';

@@ -4,7 +4,9 @@ import type {
   RegisterRequest,
   AuthResponse,
   CurrentUserResponse,
-} from '../type/auth.types';
+  Profile,
+  UpdateProfileRequest,
+} from '../type/auth.type';
 
 export const authApi = {
   register: async (data: RegisterRequest): Promise<AuthResponse> => {
@@ -28,6 +30,11 @@ export const authApi = {
 
   getCurrentUser: async (): Promise<CurrentUserResponse> => {
     const response = await apiClient.get('/users/me');
+    return response.data;
+  },
+
+  updateProfile: async (data: UpdateProfileRequest): Promise<Profile> => {
+    const response = await apiClient.put('/users/me/profile', data);
     return response.data;
   },
 };

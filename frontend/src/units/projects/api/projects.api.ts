@@ -5,7 +5,7 @@ import type {
   CreateProjectInput,
   Project,
   ProjectDetails,
-} from '../type/project.types';
+} from '../type/project.type';
 
 export const projectsApi = {
   list: async (): Promise<Project[]> => (await apiClient.get('/projects')).data,

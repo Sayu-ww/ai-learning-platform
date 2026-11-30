@@ -1,7 +1,6 @@
-import axios from 'axios';
-import type { AIConfig, AIMessage } from '../type/ai-chat.types';
-
-const providerClient = axios.create();
+import { apiClient } from '@shared/api';
+import { isAxiosError } from 'axios';
+import type { AIConfig, AIMessage } from '../type/ai-chat.type';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -28,128 +27,82 @@ function getAssistantContent(data: unknown, isOllama: boolean): string {
   throw new Error('The AI provider did not return a message.');
 }
 
-export async function sendAIMessage(config: AIConfig, messages: AIMessage[], files: File[] = []) {
+export async function sendAIMessage(
+  config: AIConfig,
+  messages: AIMessage[],
+  systemContext = '',
+  files: File[] = [],
+) {
   const isOllama =
-    config.apiHost.includes('localhost') ||
-    config.apiHost.includes('127.0.0.1') ||
-    config.apiHost.includes('ollama');
-  const baseURL = config.apiHost.replace(/\/+$/, '');
-  const parsedFiles = await parseAIFileAttachments(files);
+    config.provider === 'ollama' ||
+    (typeof config.provider === 'undefined' &&
+      (config.apiHost.includes('localhost') ||
+        config.apiHost.includes('127.0.0.1') ||
+        config.apiHost.includes('ollama')));
+  const configuredBaseURL = config.apiHost.trim().replace(/\/+$/, '');
+  const baseURL =
+    !isOllama && !configuredBaseURL.endsWith('/v1') ? `${configuredBaseURL}/v1` : configuredBaseURL;
+  const parsedAttachments = await parseTextAttachments(files);
   const lastUserMessageIndex = messages.map((message) => message.role).lastIndexOf('user');
-  const providerMessages = messages.map((message, index) => {
-    if (index !== lastUserMessageIndex || !parsedFiles.length) {
+  const conversationMessages = messages.map((message, index) => {
+    if (index !== lastUserMessageIndex || !parsedAttachments.length) {
       return { role: message.role, content: message.content };
     }
-
-    const textContent = [
-      message.content,
-      ...parsedFiles
-        .filter((file) => file.text)
-        .map((file) => `\n\n[Attachment: ${file.name}]\n${file.text}`),
-      ...parsedFiles
-        .filter((file) => file.notice)
-        .map((file) => `\n\n[Attachment not analyzed: ${file.name}. ${file.notice}]`),
-    ]
-      .filter(Boolean)
-      .join('');
-    const images = parsedFiles.filter((file) => file.base64);
-
-    if (isOllama) {
-      return {
-        role: message.role,
-        content: textContent || 'Please analyze the attached image.',
-        ...(images.length && { images: images.map((image) => image.base64) }),
-      };
-    }
-
     return {
       role: message.role,
-      content: images.length
-        ? [
-            { type: 'text', text: textContent || 'Please analyze the attached image.' },
-            ...images.map((image) => ({
-              type: 'image_url',
-              image_url: { url: image.dataUrl },
-            })),
-          ]
-        : textContent,
+      content: [
+        message.content,
+        ...parsedAttachments.map(({ name, text }) => `\n\n[Attachment: ${name}]\n${text}`),
+      ].join(''),
     };
   });
-  const response = await providerClient.post<unknown>(
-    isOllama ? '/api/chat' : '/v1/chat/completions',
-    {
-      model: config.model,
-      messages: providerMessages,
-      ...(isOllama && { stream: false }),
-    },
-    {
-      baseURL,
-      headers: config.apiKey ? { Authorization: `Bearer ${config.apiKey}` } : undefined,
-    },
-  );
+  const providerMessages = [
+    ...(systemContext ? [{ role: 'system', content: systemContext }] : []),
+    ...conversationMessages,
+  ];
+  let response;
+  try {
+    response = await apiClient.post<unknown>(
+      isOllama ? '/api/chat' : '/chat/completions',
+      {
+        model: config.model.trim(),
+        messages: providerMessages,
+        ...(isOllama && { stream: false }),
+      },
+      {
+        baseURL,
+        _skipAuth: true,
+        headers: config.apiKey ? { Authorization: `Bearer ${config.apiKey}` } : undefined,
+      },
+    );
+  } catch (error) {
+    if (isAxiosError(error) && !error.response) {
+      const endpoint = new URL(baseURL).origin;
+      const appOrigin = typeof window === 'undefined' ? 'this app origin' : window.location.origin;
+      throw new Error(
+        `The browser could not read a response from ${endpoint}. Check that OmniRoute is running and that its Gateway API key is correct; valid keys allow browser access to /v1. For local OmniRoute, use http://127.0.0.1:20128/v1. If you intentionally use it without a key, allow ${appOrigin} in Dashboard → Security → CORS Allowed Origins (CORS_ALLOWED_ORIGINS).`,
+      );
+    }
+    throw error;
+  }
 
   return getAssistantContent(response.data, isOllama);
 }
 
-interface ParsedAttachment {
-  name: string;
-  text?: string;
-  dataUrl?: string;
-  base64?: string;
-  notice?: string;
-}
-
-async function parseAIFileAttachments(files: File[]): Promise<ParsedAttachment[]> {
+async function parseTextAttachments(files: File[]) {
   let remainingTextBudget = 256 * 1024;
-  let includedImages = 0;
   return Promise.all(
     files.map(async (file) => {
-      if (file.type.startsWith('image/')) {
-        if (file.size > 5 * 1024 * 1024 || includedImages >= 3) {
-          return {
-            name: file.name,
-            notice: 'Only three images up to 5 MB each are sent to the AI provider.',
-          };
-        }
-        includedImages += 1;
-        const dataUrl = await readAsDataUrl(file);
-        return { name: file.name, dataUrl, base64: dataUrl.split(',')[1] };
-      }
-
-      if (isTextAttachment(file)) {
-        const byteLimit = Math.min(file.size, remainingTextBudget);
-        remainingTextBudget -= byteLimit;
-        const text = await file.slice(0, byteLimit).text();
-        return {
-          name: file.name,
-          text:
-            file.size > byteLimit
-              ? `${text}\n[Content truncated due to the AI context limit.]`
-              : text,
-        };
-      }
-
-      return { name: file.name, notice: 'Only images and text files are analyzed.' };
+      const byteLimit = Math.min(file.size, remainingTextBudget);
+      remainingTextBudget -= byteLimit;
+      const text = await file.slice(0, byteLimit).text();
+      return {
+        name: file.name,
+        text:
+          file.size > byteLimit
+            ? `${text}\n[Content truncated due to the AI context limit.]`
+            : text,
+      };
     }),
   );
-}
-
-function isTextAttachment(file: File) {
-  return (
-    file.type.startsWith('text/') ||
-    ['application/json', 'application/xml', 'application/yaml'].includes(file.type) ||
-    /\.(md|txt|csv|json|xml|yaml|yml)$/i.test(file.name)
-  );
-}
-
-function readAsDataUrl(file: File) {
-  return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') resolve(reader.result);
-      else reject(new Error('Could not read the selected image.'));
-    };
-    reader.onerror = () => reject(new Error('Could not read the selected image.'));
-    reader.readAsDataURL(file);
-  });
 }

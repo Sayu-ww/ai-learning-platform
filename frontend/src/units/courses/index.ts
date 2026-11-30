@@ -4,4 +4,4 @@ export type {
   CreateLessonRequest,
   Lesson,
   LessonProgress,
-} from './type/course.types';
+} from './type/course.type';

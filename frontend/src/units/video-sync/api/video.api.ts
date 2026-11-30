@@ -5,7 +5,7 @@ import type {
   RoomVideoResponse,
   SavedRoomVideoResponse,
   VideoProgress,
-} from '../type/video.types';
+} from '../type/video.type';
 
 export const videoApi = {
   setRoomVideo: async (roomId: string, videoUrl: string): Promise<SavedRoomVideoResponse> => {

@@ -1,5 +1,5 @@
 import { apiClient } from '@shared/api';
-import type { StoredFile } from '../type/file.types';
+import type { StoredFile } from '../type/file.type';
 
 export const filesApi = {
   listMine: async (): Promise<StoredFile[]> => {

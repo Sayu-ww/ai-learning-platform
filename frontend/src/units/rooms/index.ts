@@ -7,7 +7,7 @@ export {
   useJoinRoomMutation,
   useLeaveRoomMutation,
   useRejectRoomInviteMutation,
-} from './service/mutation/room-mutations';
+} from './service/mutation/room.mutation';
 export {
   roomQueryKeys,
   useMyRoomsQuery,
@@ -16,7 +16,7 @@ export {
   useRoomParticipantsQuery,
   useRoomQuery,
 } from './service/query';
-export { useRoomSocket } from './service/use-room-socket';
+export { useRoomSocket } from './service/use-room-socket.hook';
 export type {
   CreateRoomRequest,
   MyRoom,
@@ -24,4 +24,4 @@ export type {
   RoomInvite,
   RoomParticipant,
   RoomParticipantDetails,
-} from './type/room.types';
+} from './type/room.type';

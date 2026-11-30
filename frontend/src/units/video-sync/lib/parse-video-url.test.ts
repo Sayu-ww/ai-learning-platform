@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseVideoUrl } from './parse-video-url';
+import { parseVideoUrl } from './parse-video-url.util';
 
 describe('parseVideoUrl', () => {
   it('accepts short YouTube links', () => {

@@ -5,7 +5,7 @@ import type {
   RoomParticipantDetails,
   CreateRoomRequest,
   RoomInvite,
-} from '../type/room.types';
+} from '../type/room.type';
 
 export const roomsApi = {
   create: async (data: CreateRoomRequest): Promise<Room> => {

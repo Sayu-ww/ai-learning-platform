@@ -1,6 +1,6 @@
 export { projectsApi } from './api/projects.api';
-export { MessageContextMenu } from './ui/MessageContextMenu';
-export { SaveToProjectDialog } from './ui/SaveToProjectDialog';
+export { MessageContextMenu } from './ui/message-context-menu.component';
+export { SaveToProjectDialog } from './ui/save-to-project-dialog.component';
 export {
   projectCoursesQueryKey,
   projectQueryKey,
@@ -13,7 +13,7 @@ export {
   useProjectQuery,
   useProjectsQuery,
   useSaveToProjectMutation,
-} from './service/projects-query';
+} from './service/projects.query';
 export type {
   AddProjectItemInput,
   CourseReference,
@@ -22,4 +22,4 @@ export type {
   ProjectDetails,
   ProjectItem,
   ProjectItemType,
-} from './type/project.types';
+} from './type/project.type';
