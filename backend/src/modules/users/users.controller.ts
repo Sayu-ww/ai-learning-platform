@@ -1,26 +1,20 @@
-import {
-  Controller,
-  Get,
-  Put,
-  Body,
-  Param,
-  Query,
-  UseGuards,
-  Request,
-} from '@nestjs/common';
+import { Controller, Get, Put, Body, Param, Query, UseGuards, Request } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { UsersService } from './users.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RoleGuard } from '@common/guards/role.guard';
+import { Roles, USER_ROLES } from '@common/decorators/roles.decorator';
 import { UpdateProfileDto } from './dto/users.dto';
 import type { AuthenticatedRequest } from '@common/types/authenticated-request';
 
 @ApiTags('users')
 @ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RoleGuard)
+@Roles(...USER_ROLES)
 @Controller('users')
 export class UsersController {
   constructor(private usersService: UsersService) {}
 
-  @UseGuards(JwtAuthGuard)
   @Get('me')
   @ApiOperation({ summary: 'Get current user profile' })
   @ApiResponse({ status: 200, description: 'Profile retrieved successfully' })
@@ -31,7 +25,6 @@ export class UsersController {
     return { user: userData, profile };
   }
 
-  @UseGuards(JwtAuthGuard)
   @Get('search')
   @ApiOperation({ summary: 'Search users by email or name' })
   @ApiResponse({ status: 200, description: 'Users found' })
@@ -39,7 +32,6 @@ export class UsersController {
     return this.usersService.search(query, limit);
   }
 
-  @UseGuards(JwtAuthGuard)
   @Get(':id')
   @ApiOperation({ summary: 'Get user by ID' })
   @ApiResponse({ status: 200, description: 'User found' })
@@ -51,7 +43,6 @@ export class UsersController {
     return { user: userData, profile };
   }
 
-  @UseGuards(JwtAuthGuard)
   @Put('me/profile')
   @ApiOperation({ summary: 'Update current user profile' })
   @ApiResponse({ status: 200, description: 'Profile updated successfully' })

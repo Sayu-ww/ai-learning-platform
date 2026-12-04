@@ -1,4 +1,4 @@
-import { IsEmail, IsNotEmpty, MinLength, MaxLength } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsString, MinLength, MaxLength } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class RegisterDto {
@@ -34,4 +34,29 @@ export class RefreshTokenDto {
   @ApiProperty()
   @IsNotEmpty()
   refreshToken: string;
+}
+
+export class GuestEntryDto {
+  @ApiProperty({ example: 'JOIN-CODE-123' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  code: string;
+
+  @ApiProperty({ example: 'Alex' })
+  @IsString()
+  @MinLength(2)
+  @MaxLength(100)
+  displayName: string;
+}
+
+export class LinkGuestAccountDto {
+  @ApiProperty({ example: 'learner@example.com' })
+  @IsEmail()
+  email: string;
+
+  @ApiProperty({ example: 'password123', minLength: 6 })
+  @IsNotEmpty()
+  @MinLength(6)
+  password: string;
 }

@@ -4,6 +4,7 @@ import { Button } from '@shared/ui';
 interface Props {
   isOpen: boolean;
   isAdmin: boolean;
+  queueEnabled: boolean;
   onOpenChange: (open: boolean) => void;
   onChangeVideo: () => void;
   onOpenQueue: () => void;
@@ -13,6 +14,7 @@ interface Props {
 export function VideoContextMenu({
   isOpen,
   isAdmin,
+  queueEnabled,
   onOpenChange,
   onChangeVideo,
   onOpenQueue,
@@ -58,18 +60,20 @@ export function VideoContextMenu({
                 Change current video
               </button>
             )}
-            <button
-              type="button"
-              role="menuitem"
-              className="hover:bg-accent flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm"
-              onClick={() => {
-                onOpenChange(false);
-                onOpenQueue();
-              }}
-            >
-              <ListVideo className="size-4" />
-              Open video queue
-            </button>
+            {queueEnabled && (
+              <button
+                type="button"
+                role="menuitem"
+                className="hover:bg-accent flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm"
+                onClick={() => {
+                  onOpenChange(false);
+                  onOpenQueue();
+                }}
+              >
+                <ListVideo className="size-4" />
+                Open video queue
+              </button>
+            )}
             <button
               type="button"
               role="menuitem"

@@ -1,22 +1,17 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Param,
-  UseGuards,
-  Request,
-} from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, UseGuards, Request } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { VideosService } from './videos.service';
 import { VideoSyncService } from './video-sync.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RoleGuard } from '@common/guards/role.guard';
+import { Roles, USER_ROLES } from '@common/decorators/roles.decorator';
 import { AddVideoDto } from './dto/videos.dto';
 import type { AuthenticatedRequest } from '@common/types/authenticated-request';
 
 @ApiTags('videos')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RoleGuard)
+@Roles(...USER_ROLES)
 @Controller('videos')
 export class VideosController {
   constructor(
@@ -42,7 +37,7 @@ export class VideosController {
   @Get('room/:roomId/sync-state')
   @ApiOperation({ summary: 'Get video sync state for room' })
   @ApiResponse({ status: 200, description: 'Sync state retrieved' })
-  async getSyncState(@Param('roomId') roomId: string) {
-    return this.videoSyncService.getSyncState(roomId);
+  async getSyncState(@Request() req: AuthenticatedRequest, @Param('roomId') roomId: string) {
+    return this.videoSyncService.getSyncStateForParticipant(roomId, req.user.userId);
   }
 }

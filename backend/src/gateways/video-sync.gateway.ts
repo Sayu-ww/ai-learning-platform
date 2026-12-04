@@ -7,9 +7,12 @@ import {
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { UseGuards } from '@nestjs/common';
+import { RoleGuard } from '@common/guards/role.guard';
+import { Roles, USER_ROLES } from '@common/decorators/roles.decorator';
 import { WsJwtGuard } from './guards/ws-jwt.guard';
 import { VideoSyncService } from '@modules/videos/video-sync.service';
 import { RoomsService } from '@modules/rooms/rooms.service';
+import { getCorsOrigins } from '../common/utils/cors-origins.util';
 
 interface AuthenticatedSocket extends Socket {
   userId: string;
@@ -18,11 +21,12 @@ interface AuthenticatedSocket extends Socket {
 
 @WebSocketGateway({
   cors: {
-    origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+    origin: getCorsOrigins(),
     credentials: true,
   },
 })
-@UseGuards(WsJwtGuard)
+@UseGuards(WsJwtGuard, RoleGuard)
+@Roles(...USER_ROLES)
 export class VideoSyncGateway {
   @WebSocketServer()
   server: Server;
@@ -40,9 +44,9 @@ export class VideoSyncGateway {
     const { roomId, time } = data;
     const userId = client.userId;
 
-    const isParticipant = await this.roomsService.isParticipant(roomId, userId);
-    if (!isParticipant) {
-      return { error: 'Not a participant' };
+    const enabled = await this.roomsService.isRoomToolEnabled(roomId, userId, 'video');
+    if (!enabled) {
+      return { error: 'Video is not available in this room' };
     }
 
     try {
@@ -71,9 +75,9 @@ export class VideoSyncGateway {
     const { roomId, time } = data;
     const userId = client.userId;
 
-    const isParticipant = await this.roomsService.isParticipant(roomId, userId);
-    if (!isParticipant) {
-      return { error: 'Not a participant' };
+    const enabled = await this.roomsService.isRoomToolEnabled(roomId, userId, 'video');
+    if (!enabled) {
+      return { error: 'Video is not available in this room' };
     }
 
     try {
@@ -102,9 +106,9 @@ export class VideoSyncGateway {
     const { roomId, time } = data;
     const userId = client.userId;
 
-    const isParticipant = await this.roomsService.isParticipant(roomId, userId);
-    if (!isParticipant) {
-      return { error: 'Not a participant' };
+    const enabled = await this.roomsService.isRoomToolEnabled(roomId, userId, 'video');
+    if (!enabled) {
+      return { error: 'Video is not available in this room' };
     }
 
     try {
@@ -128,6 +132,10 @@ export class VideoSyncGateway {
   ) {
     const { roomId, time } = data;
     const userId = client.userId;
+
+    if (!(await this.roomsService.isRoomToolEnabled(roomId, userId, 'video'))) {
+      return { error: 'Video is not available in this room' };
+    }
 
     try {
       // This will throw ForbiddenException if user is not admin
@@ -153,6 +161,10 @@ export class VideoSyncGateway {
   ) {
     const { roomId } = data;
     const userId = client.userId;
+
+    if (!(await this.roomsService.isRoomToolEnabled(roomId, userId, 'video'))) {
+      return { error: 'Video is not available in this room' };
+    }
 
     try {
       await this.videoSyncService.ensureCanControl(roomId, userId);
@@ -189,6 +201,10 @@ export class VideoSyncGateway {
     const { roomId } = data;
     const userId = client.userId;
 
+    if (!(await this.roomsService.isRoomToolEnabled(roomId, userId, 'video'))) {
+      return { error: 'Video is not available in this room' };
+    }
+
     try {
       // This will throw ForbiddenException if user is not admin
       await this.videoSyncService.disableSync(roomId, userId);
@@ -209,9 +225,9 @@ export class VideoSyncGateway {
   ) {
     const { roomId } = data;
 
-    const isParticipant = await this.roomsService.isParticipant(roomId, client.userId);
-    if (!isParticipant) {
-      return { error: 'Not a participant' };
+    const enabled = await this.roomsService.isRoomToolEnabled(roomId, client.userId, 'video');
+    if (!enabled) {
+      return { error: 'Video is not available in this room' };
     }
 
     const state = await this.videoSyncService.getSyncState(roomId);

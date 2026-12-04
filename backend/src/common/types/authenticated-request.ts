@@ -4,6 +4,7 @@ interface AuthenticatedUser {
   userId: string;
   email: string;
   role: string;
+  isGuest?: boolean;
 }
 
 export interface AuthenticatedRequest extends ExpressRequest {

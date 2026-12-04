@@ -36,6 +36,76 @@
       "when": 1795100000000,
       "tag": "0004_project_room_video_items",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1796386563997,
+      "tag": "0005_swift_hellfire_club",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1796386716870,
+      "tag": "0006_thin_purple_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1796387763387,
+      "tag": "0007_small_mariko_yashida",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "5",
+      "when": 1796389989626,
+      "tag": "0008_real_jack_murdock",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "5",
+      "when": 1796390009449,
+      "tag": "0009_overjoyed_firedrake",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "5",
+      "when": 1796395269090,
+      "tag": "0010_silky_sway",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "5",
+      "when": 1796395386198,
+      "tag": "0011_bent_tempest",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "5",
+      "when": 1796395595843,
+      "tag": "0012_cooing_tyger_tiger",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "5",
+      "when": 1796395958324,
+      "tag": "0013_fluffy_morph",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "5",
+      "when": 1796395990936,
+      "tag": "0014_warm_shotgun",
+      "breakpoints": true
     }
   ]
 }

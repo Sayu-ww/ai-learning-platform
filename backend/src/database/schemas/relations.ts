@@ -4,7 +4,21 @@ import { messageAttachments, messages } from './chat.schema';
 import { files } from './files.schema';
 import { profiles } from './profiles.schema';
 import { projectItems, projects } from './projects.schema';
-import { courses, lessons } from './courses.schema';
+import {
+  courseAssignments,
+  courses,
+  courseTopics,
+  lessonProgress,
+  lessonProgressHistory,
+  lessons,
+} from './courses.schema';
+import {
+  organizationAdministrators,
+  organizationBranches,
+  organizationJoinCodes,
+  organizationMemberships,
+  organizations,
+} from './organizations.schema';
 import {
   roomInvites,
   roomParticipants,
@@ -13,6 +27,7 @@ import {
   userVideoProgress,
 } from './rooms.schema';
 import { users } from './users.schema';
+import { videos } from './videos.schema';
 
 export const boardsRelations = relations(boards, ({ one, many }) => ({
   room: one(rooms, {
@@ -37,11 +52,21 @@ export const boardObjectsRelations = relations(boardObjects, ({ one }) => ({
   }),
 }));
 
-export const usersRelations = relations(users, ({ one }) => ({
+export const usersRelations = relations(users, ({ one, many }) => ({
   profile: one(profiles, {
     fields: [users.id],
     references: [profiles.userId],
   }),
+  organizationMemberships: many(organizationMemberships),
+  organizationAdministrators: many(organizationAdministrators),
+  createdOrganizations: many(organizations),
+  createdJoinCodes: many(organizationJoinCodes),
+  createdCourses: many(courses, { relationName: 'created_courses' }),
+  assignedCourses: many(courseAssignments, { relationName: 'course_assignee' }),
+  createdCourseAssignments: many(courseAssignments, { relationName: 'course_assigner' }),
+  learningProgress: many(lessonProgress, { relationName: 'lesson_learner' }),
+  reviewedProgress: many(lessonProgress, { relationName: 'lesson_reviewer' }),
+  progressHistoryEdits: many(lessonProgressHistory, { relationName: 'progress_editor' }),
 }));
 
 export const profilesRelations = relations(profiles, ({ one }) => ({
@@ -51,12 +76,83 @@ export const profilesRelations = relations(profiles, ({ one }) => ({
   }),
 }));
 
-export const roomsRelations = relations(rooms, ({ many }) => ({
+export const roomsRelations = relations(rooms, ({ one, many }) => ({
+  branch: one(organizationBranches, {
+    fields: [rooms.branchId],
+    references: [organizationBranches.id],
+  }),
   participants: many(roomParticipants),
   videoProgress: many(userVideoProgress),
   invites: many(roomInvites),
   videoQueue: many(roomVideoQueue),
   projectItems: many(projectItems),
+}));
+
+export const organizationsRelations = relations(organizations, ({ one, many }) => ({
+  creator: one(users, {
+    fields: [organizations.createdBy],
+    references: [users.id],
+  }),
+  branches: many(organizationBranches),
+  memberships: many(organizationMemberships),
+  administrators: many(organizationAdministrators),
+  joinCodes: many(organizationJoinCodes),
+}));
+
+export const organizationBranchesRelations = relations(organizationBranches, ({ one, many }) => ({
+  organization: one(organizations, {
+    fields: [organizationBranches.organizationId],
+    references: [organizations.id],
+  }),
+  memberships: many(organizationMemberships),
+  joinCodes: many(organizationJoinCodes),
+  rooms: many(rooms),
+  courses: many(courses),
+  files: many(files),
+}));
+
+export const organizationMembershipsRelations = relations(organizationMemberships, ({ one }) => ({
+  organization: one(organizations, {
+    fields: [organizationMemberships.organizationId],
+    references: [organizations.id],
+  }),
+  branch: one(organizationBranches, {
+    fields: [organizationMemberships.branchId],
+    references: [organizationBranches.id],
+  }),
+  user: one(users, {
+    fields: [organizationMemberships.userId],
+    references: [users.id],
+  }),
+}));
+
+export const organizationAdministratorsRelations = relations(
+  organizationAdministrators,
+  ({ one }) => ({
+    organization: one(organizations, {
+      fields: [organizationAdministrators.organizationId],
+      references: [organizations.id],
+    }),
+    user: one(users, {
+      fields: [organizationAdministrators.userId],
+      references: [users.id],
+    }),
+  }),
+);
+
+export const organizationJoinCodesRelations = relations(organizationJoinCodes, ({ one }) => ({
+  organization: one(organizations, {
+    fields: [organizationJoinCodes.organizationId],
+    references: [organizations.id],
+  }),
+  branch: one(organizationBranches, {
+    fields: [organizationJoinCodes.branchId],
+    references: [organizationBranches.id],
+  }),
+  creator: one(users, {
+    fields: [organizationJoinCodes.createdBy],
+    references: [users.id],
+  }),
 }));
 
 export const roomVideoQueueRelations = relations(roomVideoQueue, ({ one }) => ({
@@ -124,6 +220,14 @@ export const filesRelations = relations(files, ({ one, many }) => ({
     fields: [files.uploadedBy],
     references: [users.id],
   }),
+  branch: one(organizationBranches, {
+    fields: [files.branchId],
+    references: [organizationBranches.id],
+  }),
+  courseTopic: one(courseTopics, {
+    fields: [files.courseTopicId],
+    references: [courseTopics.id],
+  }),
   attachments: many(messageAttachments),
   projectItems: many(projectItems),
 }));
@@ -136,6 +240,103 @@ export const messageAttachmentsRelations = relations(messageAttachments, ({ one 
   file: one(files, {
     fields: [messageAttachments.fileId],
     references: [files.id],
+  }),
+}));
+
+export const coursesRelations = relations(courses, ({ one, many }) => ({
+  creator: one(users, {
+    fields: [courses.creatorId],
+    references: [users.id],
+    relationName: 'created_courses',
+  }),
+  branch: one(organizationBranches, {
+    fields: [courses.branchId],
+    references: [organizationBranches.id],
+  }),
+  lessons: many(lessons),
+  assignments: many(courseAssignments),
+  projectItems: many(projectItems),
+  topics: many(courseTopics),
+}));
+
+export const courseTopicsRelations = relations(courseTopics, ({ one, many }) => ({
+  course: one(courses, {
+    fields: [courseTopics.courseId],
+    references: [courses.id],
+  }),
+  lessons: many(lessons),
+  files: many(files),
+}));
+
+export const lessonsRelations = relations(lessons, ({ one, many }) => ({
+  course: one(courses, {
+    fields: [lessons.courseId],
+    references: [courses.id],
+  }),
+  topic: one(courseTopics, {
+    fields: [lessons.topicId],
+    references: [courseTopics.id],
+  }),
+  video: one(videos, {
+    fields: [lessons.videoId],
+    references: [videos.id],
+  }),
+  file: one(files, {
+    fields: [lessons.fileId],
+    references: [files.id],
+  }),
+  room: one(rooms, {
+    fields: [lessons.roomId],
+    references: [rooms.id],
+  }),
+  progress: many(lessonProgress),
+  projectItems: many(projectItems),
+}));
+
+export const courseAssignmentsRelations = relations(courseAssignments, ({ one }) => ({
+  course: one(courses, {
+    fields: [courseAssignments.courseId],
+    references: [courses.id],
+  }),
+  user: one(users, {
+    fields: [courseAssignments.userId],
+    references: [users.id],
+    relationName: 'course_assignee',
+  }),
+  assignedByUser: one(users, {
+    fields: [courseAssignments.assignedBy],
+    references: [users.id],
+    relationName: 'course_assigner',
+  }),
+}));
+
+export const lessonProgressRelations = relations(lessonProgress, ({ one, many }) => ({
+  lesson: one(lessons, {
+    fields: [lessonProgress.lessonId],
+    references: [lessons.id],
+  }),
+  user: one(users, {
+    fields: [lessonProgress.userId],
+    references: [users.id],
+    relationName: 'lesson_learner',
+  }),
+  reviewer: one(users, {
+    fields: [lessonProgress.reviewedBy],
+    references: [users.id],
+    relationName: 'lesson_reviewer',
+  }),
+  history: many(lessonProgressHistory),
+}));
+
+export const lessonProgressHistoryRelations = relations(lessonProgressHistory, ({ one }) => ({
+  progress: one(lessonProgress, {
+    fields: [lessonProgressHistory.progressId],
+    references: [lessonProgress.id],
+  }),
+  changedByUser: one(users, {
+    fields: [lessonProgressHistory.changedBy],
+    references: [users.id],
+    relationName: 'progress_editor',
   }),
 }));
 
@@ -172,17 +373,4 @@ export const projectItemsRelations = relations(projectItems, ({ one }) => ({
     fields: [projectItems.roomId],
     references: [rooms.id],
   }),
-}));
-
-export const coursesRelations = relations(courses, ({ many }) => ({
-  lessons: many(lessons),
-  projectItems: many(projectItems),
-}));
-
-export const lessonsRelations = relations(lessons, ({ one, many }) => ({
-  course: one(courses, {
-    fields: [lessons.courseId],
-    references: [courses.id],
-  }),
-  projectItems: many(projectItems),
 }));

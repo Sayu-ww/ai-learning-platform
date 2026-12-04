@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsOptional, IsEnum, IsBoolean } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, IsEnum, IsBoolean, IsUUID } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateRoomDto {
@@ -20,6 +20,16 @@ export class CreateRoomDto {
   @IsOptional()
   @IsBoolean()
   isPermanent?: boolean;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsUUID()
+  branchId?: string;
+
+  @ApiProperty({ required: false, default: false })
+  @IsOptional()
+  @IsBoolean()
+  allowGuests?: boolean;
 }
 
 export class UpdateRoomDto {
@@ -37,6 +47,11 @@ export class UpdateRoomDto {
   @IsOptional()
   @IsEnum(['public', 'private'])
   type?: 'public' | 'private';
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsBoolean()
+  allowGuests?: boolean;
 }
 
 export class UpdateParticipantRoleDto {

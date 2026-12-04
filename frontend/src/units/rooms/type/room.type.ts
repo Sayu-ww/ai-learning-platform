@@ -3,8 +3,10 @@ export interface Room {
   name: string;
   description?: string;
   type: 'public' | 'private';
+  allowGuests?: boolean;
   isPermanent: boolean;
   ownerId: string;
+  branchId?: string | null;
   courseId?: string;
   lessonId?: string;
   createdAt: Date;
@@ -48,4 +50,6 @@ export interface CreateRoomRequest {
   description?: string;
   type: 'public' | 'private';
   isPermanent?: boolean;
+  branchId?: string;
+  allowGuests?: boolean;
 }

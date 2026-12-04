@@ -55,6 +55,14 @@ export class VideoSyncService {
     return state;
   }
 
+  async getSyncStateForParticipant(roomId: string, userId: string) {
+    await this.roomsService.findById(roomId, userId);
+    if (!(await this.roomsService.isParticipant(roomId, userId))) {
+      throw new ForbiddenException('You must join the room to view its video sync state.');
+    }
+    return this.getSyncState(roomId);
+  }
+
   async ensureCanControl(roomId: string, userId: string) {
     const role = await this.roomsService.getParticipantRole(roomId, userId);
 

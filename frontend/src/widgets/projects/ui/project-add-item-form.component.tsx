@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button, Input, Textarea } from '@shared/ui';
 import { useAddProjectItemMutation } from '@units/projects';
+import { ProjectFileInput } from './project-file-input.component';
 import { ProjectReferencePicker } from './project-reference-picker.component';
 
 interface Props {
@@ -12,6 +14,7 @@ interface Props {
 type ItemMode = 'note' | 'file' | 'course';
 
 export function ProjectAddItemForm({ projectId, onSuccess }: Props) {
+  const { t } = useTranslation();
   const [mode, setMode] = useState<ItemMode>('note');
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
@@ -64,33 +67,32 @@ export function ProjectAddItemForm({ projectId, onSuccess }: Props) {
             onClick={() => setMode(value)}
             className="capitalize"
           >
-            {value}
+            {t(`projectsPage.mode.${value}`)}
           </Button>
         ))}
       </div>
       <Input
         value={title}
         onChange={(event) => setTitle(event.target.value)}
-        placeholder="Title (optional)"
+        placeholder={t('projectsPage.titleOptional')}
         maxLength={255}
       />
       {mode === 'note' && (
         <Textarea
           value={content}
           onChange={(event) => setContent(event.target.value)}
-          placeholder="Write a note..."
+          placeholder={t('projectsPage.notePlaceholder')}
           maxLength={100000}
         />
       )}
       {mode === 'file' && (
-        <ProjectReferencePicker
-          mode="file"
+        <ProjectFileInput
           fileId={fileId}
-          courseId={courseId}
-          lessonId={lessonId}
           onFileChange={setFileId}
-          onCourseChange={setCourseId}
-          onLessonChange={setLessonId}
+          onUploaded={(id, filename) => {
+            setFileId(id);
+            setTitle((current) => current || filename);
+          }}
         />
       )}
       {mode === 'course' && (
@@ -109,11 +111,11 @@ export function ProjectAddItemForm({ projectId, onSuccess }: Props) {
       )}
       {addItem.isError && (
         <p role="alert" className="text-destructive text-sm">
-          Could not save this material.
+          {t('projectsPage.addError')}
         </p>
       )}
       <Button type="submit" disabled={!isReady || addItem.isPending}>
-        Add to project
+        {t('projectsPage.addToProject')}
       </Button>
     </form>
   );

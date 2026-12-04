@@ -1,6 +1,10 @@
 {
-  "name": "root",
+  "name": "ai-learning-platform",
+  "version": "1.0.0",
   "private": true,
+  "description": "Desktop client for the collaborative learning platform",
+  "desktopName": "LearnTogether",
+  "main": "desktop/main.cjs",
   "scripts": {
     "dev:backend": "cd backend && pnpm start:dev",
     "dev:frontend": "cd frontend && pnpm dev",
@@ -17,10 +21,55 @@
     "test:frontend": "cd frontend && pnpm test",
     "lint:backend": "cd backend && pnpm lint",
     "lint:frontend": "cd frontend && pnpm lint",
+    "desktop:dev": "concurrently -k -n frontend,electron \"pnpm dev:frontend\" \"wait-on tcp:5173 && electron .\"",
+    "desktop:build": "pnpm build:frontend && electron-builder --publish never",
+    "desktop:dir": "pnpm build:frontend && electron-builder --dir --publish never",
+    "desktop:linux": "pnpm build:frontend && electron-builder --linux AppImage --publish never",
+    "desktop:win": "pnpm build:frontend && electron-builder --win nsis --publish never",
+    "desktop:mac": "pnpm build:frontend && electron-builder --mac dmg --publish never",
     "format": "prettier --write \"**/*.{ts,tsx,json,md}\""
+  },
+  "build": {
+    "appId": "com.collaborativelearning.desktop",
+    "productName": "LearnTogether",
+    "executableName": "LearnTogether",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "desktop/**/*",
+      "frontend/build/client/**/*",
+      "package.json"
+    ],
+    "linux": {
+      "category": "Education",
+      "target": [
+        "AppImage"
+      ]
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "LearnTogether uses your microphone for room voice chat."
+      }
+    }
   },
   "devDependencies": {
     "concurrently": "^8.2.2",
-    "prettier": "^3.2.4"
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0",
+    "prettier": "^3.2.4",
+    "wait-on": "^9.5.1"
   }
 }

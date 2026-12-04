@@ -1,0 +1,1 @@
+ALTER TABLE "files" ADD COLUMN "course_topic_id" uuid;

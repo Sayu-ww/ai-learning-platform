@@ -33,7 +33,7 @@ export function RoomInvitesSection({
           Could not load your room invitations. Please refresh the page.
         </p>
       ) : (
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid max-h-80 gap-3 overflow-y-auto pr-2 md:grid-cols-2">
           {invites.map((invite) => (
             <Card key={invite.id} className="rounded-2xl">
               <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">

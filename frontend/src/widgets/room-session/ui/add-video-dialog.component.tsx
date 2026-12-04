@@ -1,4 +1,5 @@
 import type { FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Button,
   Dialog,
@@ -30,28 +31,29 @@ export function AddVideoDialog({
   onVideoUrlChange,
   onSubmit,
 }: Props) {
+  const { t } = useTranslation();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
-        <DialogTitle className="text-xl font-semibold">Add a video</DialogTitle>
+        <DialogTitle className="text-xl font-semibold">{t('roomSession.addVideo')}</DialogTitle>
         <DialogDescription>
-          Paste a YouTube link to share it with your study group.
+          {t('roomSession.videoDialogDescription')}
         </DialogDescription>
         <form onSubmit={onSubmit} className="space-y-5">
           <div className="space-y-2">
-            <Label htmlFor="video-url">Video link</Label>
+            <Label htmlFor="video-url">{t('roomSession.videoLink')}</Label>
             <Input
               id="video-url"
               type="url"
               required
               value={videoUrl}
               onChange={(event) => onVideoUrlChange(event.target.value)}
-              placeholder="https://youtube.com/watch?v=..."
+              placeholder={t('roomSession.videoUrlPlaceholder')}
             />
           </div>
           {(videoError || hasSaveError) && (
             <p role="alert" className="text-destructive text-sm">
-              {videoError || 'Could not save the video. Please try again.'}
+              {videoError || t('roomSession.videoSaveError')}
             </p>
           )}
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -61,10 +63,10 @@ export function AddVideoDialog({
               onClick={() => onOpenChange(false)}
               className="rounded-xl"
             >
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button type="submit" disabled={!videoUrl || isSaving} className="rounded-xl">
-              {isSaving ? 'Saving...' : 'Add video'}
+              {isSaving ? t('common.saving') : t('roomSession.addVideo')}
             </Button>
           </div>
         </form>

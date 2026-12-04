@@ -1,5 +1,7 @@
 # Quick Start (без Docker)
 
+Для пошагового запуска desktop-копии, включая Docker и Electron, используйте [RUN_GUIDE.md](./RUN_GUIDE.md).
+
 Если Docker недоступен, можно установить сервисы локально:
 
 ## Установка PostgreSQL

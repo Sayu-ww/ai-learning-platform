@@ -11,6 +11,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import { users } from './users.schema';
+import { organizationBranches } from './organizations.schema';
 
 export const roomTypeEnum = pgEnum('room_type', ['public', 'private']);
 export const roomParticipantRoleEnum = pgEnum('room_participant_role', [
@@ -27,10 +28,14 @@ export const rooms = pgTable('rooms', {
   name: varchar('name', { length: 255 }).notNull(),
   description: text('description'),
   type: roomTypeEnum('type').notNull().default('private'),
+  allowGuests: boolean('allow_guests').notNull().default(false),
   isPermanent: boolean('is_permanent').notNull().default(true),
   ownerId: uuid('owner_id')
     .notNull()
     .references(() => users.id, { onDelete: 'cascade' }),
+  branchId: uuid('branch_id').references(() => organizationBranches.id, {
+    onDelete: 'restrict',
+  }),
   courseId: uuid('course_id'),
   lessonId: uuid('lesson_id'),
   currentVideoUrl: text('current_video_url'),

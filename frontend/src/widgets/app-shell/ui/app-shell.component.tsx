@@ -1,11 +1,15 @@
 import { useState } from 'react';
 import { LogOut, Menu, UserRound } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Link, Outlet } from 'react-router';
 import { useAuthStore, useLogout } from '@units/auth';
+import { WorkspaceSwitcher } from '@units/organizations';
 import { Button, Sheet, SheetContent, SheetTitle, SheetTrigger, ThemeToggle } from '@shared/ui';
+import { LanguageSwitcher } from './language-switcher.component';
 import { Brand, NavigationLinks } from './workspace-navigation.component';
 
 export default function AppShell() {
+  const { t } = useTranslation();
   const user = useAuthStore((state) => state.user);
   const logout = useLogout();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -15,15 +19,13 @@ export default function AppShell() {
       <aside className="bg-card sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r px-5 py-6 lg:flex">
         <Brand />
         <p className="text-muted-foreground mb-3 mt-10 px-3 text-xs font-semibold uppercase tracking-wider">
-          Workspace
+          {t('navigation.workspace')}
         </p>
         <NavigationLinks />
 
         <div className="bg-muted/50 mt-auto rounded-2xl border p-4">
-          <p className="text-sm font-semibold">Make time to learn</p>
-          <p className="text-muted-foreground mt-1 text-xs leading-5">
-            Pick a room and keep your learning moving.
-          </p>
+          <p className="text-sm font-semibold">{t('navigation.makeTimeToLearn')}</p>
+          <p className="text-muted-foreground mt-1 text-xs leading-5">{t('navigation.pickRoom')}</p>
         </div>
       </aside>
 
@@ -37,7 +39,7 @@ export default function AppShell() {
                   variant="ghost"
                   size="icon"
                   className="rounded-xl lg:hidden"
-                  aria-label="Open navigation"
+                  aria-label={t('navigation.openNavigation')}
                 >
                   <Menu className="size-5" />
                 </Button>
@@ -52,12 +54,11 @@ export default function AppShell() {
             <div className="lg:hidden">
               <Brand />
             </div>
-            <span className="text-muted-foreground hidden text-sm lg:block">
-              Your learning space
-            </span>
+            <WorkspaceSwitcher />
           </div>
 
           <div className="flex items-center gap-1 sm:gap-3">
+            <LanguageSwitcher />
             <ThemeToggle />
             <Link
               to="/profile"
@@ -66,14 +67,16 @@ export default function AppShell() {
               <span className="bg-accent text-accent-foreground grid size-8 place-items-center rounded-full">
                 <UserRound className="size-4" />
               </span>
-              <span className="text-muted-foreground max-w-40 truncate">{user?.email}</span>
+              <span className="text-muted-foreground max-w-40 truncate">
+                {user?.isGuest ? t('navigation.guestLearner') : user?.email}
+              </span>
             </Link>
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              aria-label="Sign out"
-              title="Sign out"
+              aria-label={t('navigation.signOut')}
+              title={t('navigation.signOut')}
               disabled={logout.isPending}
               onClick={() => logout.mutate()}
               className="text-muted-foreground rounded-xl"

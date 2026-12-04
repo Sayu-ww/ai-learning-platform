@@ -14,15 +14,24 @@ type Pages = {
   "/": {
     params: {};
   };
+  "/organizations": {
+    params: {};
+  };
   "/rooms/:roomId": {
     params: {
       "roomId": string;
     };
   };
+  "/participants": {
+    params: {};
+  };
   "/rooms": {
     params: {};
   };
   "/dashboard": {
+    params: {};
+  };
+  "/org-files": {
     params: {};
   };
   "/projects": {
@@ -42,7 +51,13 @@ type Pages = {
   "/files": {
     params: {};
   };
+  "/join": {
+    params: {};
+  };
   "/register": {
+    params: {};
+  };
+  "/guest": {
     params: {};
   };
   "/login": {
@@ -58,15 +73,23 @@ type Pages = {
 type RouteFiles = {
   "root.tsx": | {
     id: "root";
-    page: "/" | "/rooms/:roomId" | "/rooms" | "/dashboard" | "/projects" | "/projects/:projectId" | "/courses" | "/profile" | "/files" | "/register" | "/login" | "/*";
+    page: "/" | "/organizations" | "/rooms/:roomId" | "/participants" | "/rooms" | "/dashboard" | "/org-files" | "/projects" | "/projects/:projectId" | "/courses" | "/profile" | "/files" | "/join" | "/register" | "/guest" | "/login" | "/*";
   };
   "routes/_workspace.tsx": | {
     id: "routes/_workspace";
-    page: "/rooms/:roomId" | "/rooms" | "/dashboard" | "/projects" | "/projects/:projectId" | "/courses" | "/profile" | "/files";
+    page: "/organizations" | "/rooms/:roomId" | "/participants" | "/rooms" | "/dashboard" | "/org-files" | "/projects" | "/projects/:projectId" | "/courses" | "/profile" | "/files" | "/join";
+  };
+  "routes/_workspace.organizations.tsx": | {
+    id: "routes/_workspace.organizations";
+    page: | "/organizations";
   };
   "routes/_workspace.rooms.$roomId.tsx": | {
     id: "routes/_workspace.rooms.$roomId";
     page: | "/rooms/:roomId";
+  };
+  "routes/_workspace.participants.tsx": | {
+    id: "routes/_workspace.participants";
+    page: | "/participants";
   };
   "routes/_workspace.rooms._index.tsx": | {
     id: "routes/_workspace.rooms._index";
@@ -75,6 +98,10 @@ type RouteFiles = {
   "routes/_workspace.dashboard.tsx": | {
     id: "routes/_workspace.dashboard";
     page: | "/dashboard";
+  };
+  "routes/_workspace.org-files.tsx": | {
+    id: "routes/_workspace.org-files";
+    page: | "/org-files";
   };
   "routes/_workspace.projects.tsx": | {
     id: "routes/_workspace.projects";
@@ -100,6 +127,10 @@ type RouteFiles = {
     id: "routes/_workspace.files";
     page: | "/files";
   };
+  "routes/_workspace.join.tsx": | {
+    id: "routes/_workspace.join";
+    page: | "/join";
+  };
   "routes/register.tsx": | {
     id: "routes/register";
     page: | "/register";
@@ -107,6 +138,10 @@ type RouteFiles = {
   "routes/_index.tsx": | {
     id: "routes/_index";
     page: | "/";
+  };
+  "routes/guest.tsx": | {
+    id: "routes/guest";
+    page: | "/guest";
   };
   "routes/login.tsx": | {
     id: "routes/login";
@@ -121,17 +156,22 @@ type RouteFiles = {
 type RouteModules = {
   "root": typeof import("./src/app/root.tsx");
   "routes/_workspace": typeof import("./src/app/routes/_workspace.tsx");
+  "routes/_workspace.organizations": typeof import("./src/app/routes/_workspace.organizations.tsx");
   "routes/_workspace.rooms.$roomId": typeof import("./src/app/routes/_workspace.rooms.$roomId.tsx");
+  "routes/_workspace.participants": typeof import("./src/app/routes/_workspace.participants.tsx");
   "routes/_workspace.rooms._index": typeof import("./src/app/routes/_workspace.rooms._index.tsx");
   "routes/_workspace.dashboard": typeof import("./src/app/routes/_workspace.dashboard.tsx");
+  "routes/_workspace.org-files": typeof import("./src/app/routes/_workspace.org-files.tsx");
   "routes/_workspace.projects": typeof import("./src/app/routes/_workspace.projects.tsx");
   "routes/_workspace.projects.$projectId": typeof import("./src/app/routes/_workspace.projects.$projectId.tsx");
   "routes/_workspace.projects._index": typeof import("./src/app/routes/_workspace.projects._index.tsx");
   "routes/_workspace.courses": typeof import("./src/app/routes/_workspace.courses.tsx");
   "routes/_workspace.profile": typeof import("./src/app/routes/_workspace.profile.tsx");
   "routes/_workspace.files": typeof import("./src/app/routes/_workspace.files.tsx");
+  "routes/_workspace.join": typeof import("./src/app/routes/_workspace.join.tsx");
   "routes/register": typeof import("./src/app/routes/register.tsx");
   "routes/_index": typeof import("./src/app/routes/_index.tsx");
+  "routes/guest": typeof import("./src/app/routes/guest.tsx");
   "routes/login": typeof import("./src/app/routes/login.tsx");
   "routes/$": typeof import("./src/app/routes/$.tsx");
 };

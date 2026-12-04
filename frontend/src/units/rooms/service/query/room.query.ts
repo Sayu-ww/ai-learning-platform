@@ -42,14 +42,14 @@ export function useRoomQuery(roomId: string | undefined) {
   });
 }
 
-export function useRoomParticipantsQuery(roomId: string | undefined) {
+export function useRoomParticipantsQuery(roomId: string | undefined, enabled = true) {
   return useQuery({
     queryKey: roomQueryKeys.participants(roomId ?? ''),
     queryFn: () => {
       if (!roomId) throw new Error('Room ID is required');
       return roomsApi.getParticipants(roomId);
     },
-    enabled: Boolean(roomId),
+    enabled: Boolean(roomId) && enabled,
     refetchInterval: 5000,
   });
 }

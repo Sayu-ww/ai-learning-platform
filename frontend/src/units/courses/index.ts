@@ -1,7 +1,30 @@
 export type {
   Course,
+  CourseDetails,
+  CourseProgressEntry,
+  CourseTopic,
+  CourseTopicImage,
+  CreateCourseTopicRequest,
+  CourseRole,
   CreateCourseRequest,
   CreateLessonRequest,
   Lesson,
   LessonProgress,
+  MaterialType,
+  ProgressStatus,
+  ProgressHistoryEntry,
+  ReviewProgressRequest,
+  UpdateCourseRequest,
+  UpdateLessonRequest,
+  UpdateProgressRequest,
+  UpdateCourseTopicRequest,
 } from './type/course.type';
+export { coursesApi } from './api/courses.api';
+export {
+  courseQueryKeys,
+  useCourseActions,
+  useCourseProgressQuery,
+  useCourseQuery,
+  useCoursesQuery,
+  useUploadTopicImageMutation,
+} from './service/courses.query';

@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { isAxiosError } from 'axios';
 import { Link, useNavigate } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { useRegister } from '@units/auth';
 import {
   Button,
@@ -17,6 +18,7 @@ import {
 } from '@shared/ui';
 
 export function RegisterForm() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -29,24 +31,24 @@ export function RegisterForm() {
   };
 
   const errorMessage = isAxiosError(register.error)
-    ? String(register.error.response?.data?.message ?? 'Registration failed. Please try again.')
-    : 'Registration failed. Please try again.';
+    ? String(register.error.response?.data?.message ?? t('auth.registrationFailed'))
+    : t('auth.registrationFailed');
 
   return (
     <Card className="border-border/70 shadow-foreground/5 shadow-xl">
       <CardHeader className="space-y-2 pb-5">
-        <CardTitle className="text-2xl font-semibold tracking-tight">Create your account</CardTitle>
-        <CardDescription>Join a room and make learning a shared habit.</CardDescription>
+        <CardTitle className="text-2xl font-semibold tracking-tight">{t('auth.createAccount')}</CardTitle>
+        <CardDescription>{t('auth.registerDescription')}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="displayName">Your name</Label>
+            <Label htmlFor="displayName">{t('auth.yourName')}</Label>
             <Input
               id="displayName"
               name="displayName"
               type="text"
-              placeholder="Alex Morgan"
+              placeholder={t('auth.namePlaceholder')}
               autoComplete="name"
               required
               value={displayName}
@@ -55,12 +57,12 @@ export function RegisterForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="email">Email address</Label>
+            <Label htmlFor="email">{t('auth.emailAddress')}</Label>
             <Input
               id="email"
               name="email"
               type="email"
-              placeholder="you@example.com"
+              placeholder={t('auth.emailPlaceholder')}
               autoComplete="email"
               required
               value={email}
@@ -69,12 +71,12 @@ export function RegisterForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">{t('auth.password')}</Label>
             <Input
               id="password"
               name="password"
               type="password"
-              placeholder="At least 6 characters"
+              placeholder={t('auth.passwordMinLength')}
               autoComplete="new-password"
               minLength={6}
               required
@@ -93,16 +95,16 @@ export function RegisterForm() {
           )}
 
           <Button type="submit" disabled={register.isPending} className="w-full rounded-xl">
-            {register.isPending ? 'Creating account...' : 'Create account'}
+            {register.isPending ? t('auth.creatingAccount') : t('auth.createAccount')}
             {!register.isPending && <ArrowRight className="ml-2 size-4" />}
           </Button>
         </form>
       </CardContent>
       <CardFooter className="justify-center border-t px-6 py-5">
         <p className="text-muted-foreground text-sm">
-          Already have an account?{' '}
+          {t('auth.haveAccount')}{' '}
           <Link to="/login" className="text-primary font-semibold hover:underline">
-            Sign in
+            {t('auth.signIn')}
           </Link>
         </p>
       </CardFooter>

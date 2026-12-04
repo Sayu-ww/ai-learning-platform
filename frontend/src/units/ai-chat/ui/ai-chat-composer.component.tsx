@@ -1,26 +1,37 @@
-import { useState } from 'react';
+import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Code2, Loader2, Paperclip, Send, X } from 'lucide-react';
 import { Button, Textarea } from '@shared/ui';
+import type { AIRequestOptions } from '../type/ai-chat.type';
+import { AIChatContextOptions } from './ai-chat-context-options.component';
+import { AIChatQuickPrompts } from './ai-chat-quick-prompts.component';
 
 interface Props {
   value: string;
   isLoading: boolean;
+  disabled?: boolean;
+  requestError: string;
   files: File[];
   attachmentError: string;
+  roomName: string;
+  hasVideo: boolean;
   code: string;
   isCodeReady: boolean;
   onChange: (value: string) => void;
   onFilesSelected: (files: FileList | null) => void;
   onPasteFiles: (files: FileList | null) => void;
   onRemoveFile: (index: number) => void;
-  onSubmit: (content: string) => void;
+  onSubmit: (content: string, options: AIRequestOptions) => Promise<boolean>;
 }
 
 export function AIChatComposer({
   value,
   isLoading,
+  disabled = false,
+  requestError,
   files,
   attachmentError,
+  roomName,
+  hasVideo,
   code,
   isCodeReady,
   onChange,
@@ -31,17 +42,45 @@ export function AIChatComposer({
 }: Props) {
   const codeForAttachment = code.trim().slice(0, 100_000);
   const canAttachCode = Boolean(codeForAttachment);
+  const isDisabled = isLoading || disabled;
   const [isCodeAttached, setIsCodeAttached] = useState(false);
-  const submit = () => {
-    const attachedCode = isCodeAttached
-      ? `\n\nShared code:\n\`\`\`javascript\n${codeForAttachment}\n\`\`\``
-      : '';
-    onSubmit(`${value.trim()}${attachedCode}`.trim());
-    setIsCodeAttached(false);
+  const [includeRoom, setIncludeRoom] = useState(false);
+  const [includeVideo, setIncludeVideo] = useState(false);
+  const [saveAttachments, setSaveAttachments] = useState(false);
+  const attachmentBytes = files.reduce((total, file) => total + file.size, 0);
+  const attachmentsTruncated = attachmentBytes > 256 * 1024;
+  const hasContext = includeRoom || includeVideo || isCodeAttached;
+
+  const submit = async (event?: FormEvent | KeyboardEvent) => {
+    event?.preventDefault();
+    const sent = await onSubmit(value.trim(), {
+      includeRoom,
+      includeVideo,
+      includeCode: isCodeAttached,
+      saveAttachments,
+    });
+    if (sent) {
+      setIsCodeAttached(false);
+      setIncludeRoom(false);
+      setIncludeVideo(false);
+      setSaveAttachments(false);
+    }
   };
 
   return (
     <div className="space-y-2">
+      <AIChatContextOptions
+        roomName={roomName}
+        hasVideo={hasVideo}
+        codeLength={codeForAttachment.length}
+        isCodeReady={isCodeReady}
+        includeRoom={includeRoom}
+        includeVideo={includeVideo}
+        includeCode={isCodeAttached}
+        onIncludeRoomChange={setIncludeRoom}
+        onIncludeVideoChange={setIncludeVideo}
+        onIncludeCodeChange={setIsCodeAttached}
+      />
       {files.length > 0 && (
         <div className="flex flex-wrap gap-2 px-3">
           {files.map((file, index) => (
@@ -62,21 +101,39 @@ export function AIChatComposer({
           {attachmentError}
         </p>
       )}
-      {isCodeAttached && (
-        <div className="px-3">
-          <span className="bg-primary/10 text-primary inline-flex max-w-full items-center gap-1 rounded-lg px-2 py-1 text-xs">
-            <Code2 className="size-3 shrink-0" />
-            <span className="max-w-72 truncate">Shared code attached</span>
-            <button
-              type="button"
-              aria-label="Detach shared code"
-              onClick={() => setIsCodeAttached(false)}
-            >
-              <X className="size-3" />
-            </button>
-          </span>
+      {files.length > 0 && (
+        <div className="space-y-2 px-3">
+          <p className="text-muted-foreground text-xs">
+            Only the first 256 KB of text across attachments is sent to AI.
+            {attachmentsTruncated && ' Some content will be truncated.'}
+          </p>
+          <label className="text-muted-foreground flex items-center gap-2 text-xs">
+            <input
+              type="checkbox"
+              checked={saveAttachments}
+              onChange={(event) => setSaveAttachments(event.target.checked)}
+            />
+            Keep full original files available for projects
+          </label>
         </div>
       )}
+      {requestError && (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3">
+          <p role="alert" className="text-destructive min-w-0 flex-1 text-xs">
+            {requestError}
+          </p>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={isDisabled}
+            onClick={() => void submit()}
+          >
+            Retry
+          </Button>
+        </div>
+      )}
+      <AIChatQuickPrompts disabled={isDisabled} onSelect={onChange} />
       <div className="flex gap-2">
         <label className="text-muted-foreground hover:bg-muted grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl">
           <Paperclip className="size-4" />
@@ -85,7 +142,7 @@ export function AIChatComposer({
             multiple
             accept="text/*,.c,.cc,.cpp,.cs,.css,.go,.h,.hpp,.html,.java,.js,.jsx,.md,.php,.py,.rb,.rs,.sh,.sql,.ts,.tsx,.txt,.xml,.yaml,.yml"
             className="sr-only"
-            disabled={isLoading}
+            disabled={isDisabled}
             onChange={(event) => {
               onFilesSelected(event.target.files);
               event.target.value = '';
@@ -100,7 +157,7 @@ export function AIChatComposer({
           aria-label={isCodeAttached ? 'Detach shared code' : 'Attach shared code'}
           title={canAttachCode ? 'Attach shared editor code' : 'Shared editor is empty'}
           aria-pressed={isCodeAttached}
-          disabled={!canAttachCode || !isCodeReady || isLoading}
+          disabled={!canAttachCode || !isCodeReady || isDisabled}
           onClick={() => setIsCodeAttached((attached) => !attached)}
         >
           <Code2 className="size-4" />
@@ -116,13 +173,12 @@ export function AIChatComposer({
               onPasteFiles(clipboardFiles);
             }
           }}
-          onKeyDown={(event) => {
+          onKeyDown={(event: KeyboardEvent<HTMLTextAreaElement>) => {
             if (event.key === 'Enter' && !event.shiftKey) {
-              event.preventDefault();
-              submit();
+              void submit(event);
             }
           }}
-          disabled={isLoading}
+          disabled={isDisabled}
           className="max-h-30 h-11 min-h-11 resize-none"
           rows={1}
         />
@@ -132,8 +188,12 @@ export function AIChatComposer({
           </span>
         )}
         <Button
-          onClick={submit}
-          disabled={(!value.trim() && !isCodeAttached && !files.length) || !isCodeReady || isLoading}
+          onClick={() => void submit()}
+          disabled={
+            (!value.trim() && !hasContext && !files.length) ||
+            (isCodeAttached && !isCodeReady) ||
+            isDisabled
+          }
           className="size-11 shrink-0 p-0"
           aria-label="Send message"
         >

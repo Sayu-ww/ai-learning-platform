@@ -1,5 +1,5 @@
-import { FileLibrary } from '@widgets/file-library';
+import { Navigate } from 'react-router';
 
 export default function FilesRoute() {
-  return <FileLibrary />;
+  return <Navigate to="/projects" replace />;
 }

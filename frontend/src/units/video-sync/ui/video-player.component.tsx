@@ -9,6 +9,7 @@ interface Props {
   videoId: string;
   videoUrl: string;
   isAdmin: boolean;
+  queueEnabled: boolean;
   autoplay?: boolean;
   onChangeVideo: () => void;
   onOpenQueue: () => void;
@@ -19,6 +20,7 @@ export default function VideoPlayer({
   videoId,
   videoUrl,
   isAdmin,
+  queueEnabled,
   autoplay,
   onChangeVideo,
   onOpenQueue,
@@ -43,6 +45,7 @@ export default function VideoPlayer({
         <VideoContextMenu
           isOpen={contextMenuOpen}
           isAdmin={isAdmin}
+          queueEnabled={queueEnabled}
           onOpenChange={setContextMenuOpen}
           onChangeVideo={onChangeVideo}
           onOpenQueue={onOpenQueue}

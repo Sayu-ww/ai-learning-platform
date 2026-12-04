@@ -1,0 +1,2 @@
+CREATE INDEX IF NOT EXISTS "ai_usage_organization_created_idx" ON "ai_usage" ("organization_id","created_at");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "ai_usage_user_created_idx" ON "ai_usage" ("user_id","created_at");

@@ -11,12 +11,21 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Inject } from '@nestjs/common';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { Client, CopyConditions } from 'minio';
 import { DATABASE_CONNECTION, type Database } from '@database/database.module';
 import * as schema from '@database/schemas';
+import { CoursesService } from '@modules/courses/courses.service';
 
 export const MAX_FILE_SIZE_BYTES = 100 * 1024 * 1024;
+export const MAX_MARKDOWN_IMAGE_SIZE_BYTES = 10 * 1024 * 1024;
+const MARKDOWN_IMAGE_TYPES = new Set([
+  'image/avif',
+  'image/gif',
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+]);
 
 export interface UploadedFile {
   buffer: Buffer;
@@ -34,6 +43,7 @@ export class FilesService implements OnModuleInit {
   constructor(
     @Inject(DATABASE_CONNECTION) private readonly db: Database,
     config: ConfigService,
+    private readonly coursesService: CoursesService,
   ) {
     this.bucket = config.get<string>('MINIO_BUCKET') || 'uploads';
     this.client = new Client({
@@ -51,7 +61,13 @@ export class FilesService implements OnModuleInit {
     }
   }
 
-  async upload(userId: string, file: UploadedFile | undefined) {
+  async upload(
+    userId: string,
+    file: UploadedFile | undefined,
+    branchId?: string,
+    courseTopicId?: string,
+  ) {
+    if (branchId) await this.assertBranchAccess(userId, branchId);
     if (!file || file.size === 0) {
       throw new BadRequestException('Select a non-empty file to upload');
     }
@@ -78,6 +94,8 @@ export class FilesService implements OnModuleInit {
           size: file.size,
           storagePath,
           uploadedBy: userId,
+          branchId: branchId ?? null,
+          courseTopicId: courseTopicId ?? null,
         })
         .returning();
 
@@ -94,10 +112,46 @@ export class FilesService implements OnModuleInit {
 
   async listMine(userId: string) {
     const ownedFiles = await this.db.query.files.findMany({
-      where: eq(schema.files.uploadedBy, userId),
+      where: and(
+        eq(schema.files.uploadedBy, userId),
+        isNull(schema.files.branchId),
+        isNull(schema.files.courseTopicId),
+      ),
       orderBy: (files, { desc }) => [desc(files.createdAt)],
     });
     return ownedFiles.map((file) => this.toPublicFile(file));
+  }
+
+  async listOrganizationFiles(userId: string, branchId: string) {
+    await this.assertBranchAccess(userId, branchId);
+    const sharedFiles = await this.db.query.files.findMany({
+      where: eq(schema.files.branchId, branchId),
+      orderBy: (files, { desc }) => [desc(files.createdAt)],
+    });
+    return sharedFiles.map((file) => this.toPublicFile(file));
+  }
+
+  async uploadToOrganization(userId: string, branchId: string, file: UploadedFile | undefined) {
+    return this.upload(userId, file, branchId);
+  }
+
+  async uploadMarkdownImage(
+    userId: string,
+    courseId: string,
+    topicId: string,
+    file: UploadedFile | undefined,
+  ) {
+    await this.coursesService.assertTopicManager(userId, courseId, topicId);
+    if (!file || file.size === 0) {
+      throw new BadRequestException('Select a non-empty image to upload');
+    }
+    if (file.size > MAX_MARKDOWN_IMAGE_SIZE_BYTES) {
+      throw new PayloadTooLargeException('Markdown images must be 10 MB or smaller');
+    }
+    if (!MARKDOWN_IMAGE_TYPES.has(file.mimetype)) {
+      throw new BadRequestException('Choose a PNG, JPEG, GIF, WebP, or AVIF image');
+    }
+    return this.upload(userId, file, undefined, topicId);
   }
 
   async getDownload(userId: string, fileId: string) {
@@ -111,7 +165,9 @@ export class FilesService implements OnModuleInit {
 
   async saveToMine(userId: string, fileId: string) {
     const source = await this.findAccessibleFile(userId, fileId);
-    if (source.uploadedBy === userId) return this.toPublicFile(source);
+    if (source.uploadedBy === userId && !source.branchId && !source.courseTopicId) {
+      return this.toPublicFile(source);
+    }
 
     const storagePath = randomUUID();
     await this.client.copyObject(
@@ -144,14 +200,46 @@ export class FilesService implements OnModuleInit {
 
   async deleteMine(userId: string, fileId: string) {
     const file = await this.db.query.files.findFirst({
-      where: and(eq(schema.files.id, fileId), eq(schema.files.uploadedBy, userId)),
+      where: and(
+        eq(schema.files.id, fileId),
+        eq(schema.files.uploadedBy, userId),
+        isNull(schema.files.branchId),
+        isNull(schema.files.courseTopicId),
+      ),
     });
     if (!file) {
       throw new NotFoundException('File not found');
     }
+    await this.assertNotActiveCourseMaterial(fileId);
 
     await this.client.removeObject(this.bucket, file.storagePath);
     await this.db.delete(schema.files).where(eq(schema.files.id, fileId));
+  }
+
+  async deleteOrganizationFile(userId: string, branchId: string, fileId: string) {
+    const file = await this.db.query.files.findFirst({
+      where: and(eq(schema.files.id, fileId), eq(schema.files.branchId, branchId)),
+    });
+    if (!file) throw new NotFoundException('File not found');
+    const isOrganizationAdmin = await this.assertBranchAccess(userId, branchId);
+    if (file.uploadedBy !== userId && !isOrganizationAdmin) {
+      throw new ForbiddenException('You can delete only your own organization files.');
+    }
+
+    await this.assertNotActiveCourseMaterial(fileId);
+    await this.client.removeObject(this.bucket, file.storagePath);
+    await this.db.delete(schema.files).where(eq(schema.files.id, fileId));
+  }
+
+  private async assertNotActiveCourseMaterial(fileId: string) {
+    const [activeCourseMaterial] = await this.db
+      .select({ id: schema.lessons.id })
+      .from(schema.lessons)
+      .where(and(eq(schema.lessons.fileId, fileId), isNull(schema.lessons.archivedAt)))
+      .limit(1);
+    if (activeCourseMaterial) {
+      throw new ForbiddenException('Archive the learning material before deleting this file.');
+    }
   }
 
   private toPublicFile(file: typeof schema.files.$inferSelect) {
@@ -161,6 +249,7 @@ export class FilesService implements OnModuleInit {
       mimeType: file.mimeType,
       size: file.size,
       uploadedBy: file.uploadedBy,
+      branchId: file.branchId,
       createdAt: file.createdAt,
     };
   }
@@ -170,6 +259,16 @@ export class FilesService implements OnModuleInit {
       where: eq(schema.files.id, fileId),
     });
     if (!file) throw new NotFoundException('File not found');
+    if (file.courseTopicId) {
+      if (!(await this.coursesService.canAccessMaterialFile(userId, fileId))) {
+        throw new ForbiddenException('You cannot access this file');
+      }
+      return file;
+    }
+    if (file.branchId) {
+      await this.assertBranchAccess(userId, file.branchId);
+      return file;
+    }
     if (file.uploadedBy === userId) return file;
 
     const [access] = await this.db
@@ -186,7 +285,43 @@ export class FilesService implements OnModuleInit {
       .where(eq(schema.messageAttachments.fileId, fileId))
       .limit(1);
 
-    if (!access) throw new ForbiddenException('You cannot access this file');
+    if (!access && !(await this.coursesService.canAccessMaterialFile(userId, fileId))) {
+      throw new ForbiddenException('You cannot access this file');
+    }
     return file;
+  }
+
+  private async assertBranchAccess(userId: string, branchId: string) {
+    const branch = await this.db.query.organizationBranches.findFirst({
+      where: eq(schema.organizationBranches.id, branchId),
+    });
+    if (!branch || branch.archivedAt) throw new NotFoundException('Organization branch not found');
+
+    const [membership] = await this.db
+      .select({ id: schema.organizationMemberships.id })
+      .from(schema.organizationMemberships)
+      .where(
+        and(
+          eq(schema.organizationMemberships.branchId, branchId),
+          eq(schema.organizationMemberships.userId, userId),
+          eq(schema.organizationMemberships.status, 'active'),
+        ),
+      )
+      .limit(1);
+    const [administrator] = await this.db
+      .select({ id: schema.organizationAdministrators.id })
+      .from(schema.organizationAdministrators)
+      .where(
+        and(
+          eq(schema.organizationAdministrators.organizationId, branch.organizationId),
+          eq(schema.organizationAdministrators.userId, userId),
+        ),
+      )
+      .limit(1);
+
+    if (!membership && !administrator) {
+      throw new ForbiddenException('You do not belong to this organization branch.');
+    }
+    return Boolean(administrator);
   }
 }

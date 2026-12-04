@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import {
   Button,
   Dialog,
@@ -18,6 +19,7 @@ interface Props {
 }
 
 export function CreateProjectDialog({ open, onOpenChange }: Props) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const createProject = useCreateProjectMutation();
   const [name, setName] = useState('');
@@ -50,8 +52,8 @@ export function CreateProjectDialog({ open, onOpenChange }: Props) {
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Create a project</DialogTitle>
-          <DialogDescription>Give your learning materials a place to live.</DialogDescription>
+          <DialogTitle>{t('projectsPage.createTitle')}</DialogTitle>
+          <DialogDescription>{t('projectsPage.createDescription')}</DialogDescription>
         </DialogHeader>
         <CreateProjectForm
           name={name}
@@ -61,7 +63,7 @@ export function CreateProjectDialog({ open, onOpenChange }: Props) {
           onSubmit={handleSubmit}
         />
         <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
-          Cancel
+          {t('common.cancel')}
         </Button>
       </DialogContent>
     </Dialog>

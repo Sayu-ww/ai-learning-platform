@@ -2,6 +2,7 @@ export interface User {
   id: string;
   email: string;
   role: 'student' | 'teacher' | 'admin';
+  isGuest?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -16,10 +17,10 @@ export interface Profile {
 }
 
 export interface UpdateProfileRequest {
-  displayName: string;
+  displayName?: string;
   avatarUrl?: string;
   bio?: string;
-  language: 'en' | 'ru';
+  language?: 'en' | 'ru';
 }
 
 export interface LoginRequest {
@@ -33,11 +34,26 @@ export interface RegisterRequest {
   displayName: string;
 }
 
+export interface GuestEntryRequest {
+  code: string;
+  displayName: string;
+}
+
+export interface LinkGuestAccountRequest {
+  email: string;
+  password: string;
+}
+
 export interface AuthResponse {
   user: User;
   profile: Profile;
   accessToken: string;
   refreshToken: string;
+  membership?: {
+    status: 'pending' | 'active';
+    organization: { id: string; name: string };
+    branch: { id: string; name: string };
+  };
 }
 
 export interface CurrentUserResponse {

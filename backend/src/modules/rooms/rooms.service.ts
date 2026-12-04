@@ -9,6 +9,8 @@ import { DATABASE_CONNECTION, type Database } from '@database/database.module';
 import { eq, and, desc, asc, inArray } from 'drizzle-orm';
 import * as schema from '@database/schemas';
 
+type RoomToolId = 'video' | 'whiteboard' | 'code' | 'chats' | 'participants' | 'voice' | 'queue';
+
 @Injectable()
 export class RoomsService {
   constructor(@Inject(DATABASE_CONNECTION) private db: Database) {}
@@ -20,14 +22,27 @@ export class RoomsService {
       description?: string;
       type: 'public' | 'private';
       isPermanent?: boolean;
+      branchId?: string;
+      allowGuests?: boolean;
     },
   ) {
+    if (await this.isGuestUser(ownerId)) {
+      throw new ForbiddenException('Guest participants cannot create rooms.');
+    }
+    if (data.branchId) {
+      await this.assertCanCreateBranchRoom(ownerId, data.branchId);
+      if (data.type === 'public') {
+        throw new BadRequestException('Organization rooms cannot be public.');
+      }
+    }
+
     const [room] = await this.db
       .insert(schema.rooms)
       .values({
         ...data,
         ownerId,
         isPermanent: data.isPermanent ?? true,
+        allowGuests: data.allowGuests ?? false,
       })
       .returning();
 
@@ -40,13 +55,28 @@ export class RoomsService {
     return room;
   }
 
-  async findById(roomId: string) {
+  async findById(roomId: string, userId?: string) {
     const room = await this.db.query.rooms.findFirst({
       where: eq(schema.rooms.id, roomId),
     });
 
     if (!room) {
       throw new NotFoundException('Room not found');
+    }
+
+    if (userId && room.branchId && !(await this.hasBranchAccess(room.branchId, userId))) {
+      throw new ForbiddenException('Join the organization branch to view this room.');
+    }
+    if (userId && room.type !== 'public' && !room.allowGuests && (await this.isGuestUser(userId))) {
+      throw new ForbiddenException('This room does not allow guest participants.');
+    }
+    if (
+      userId &&
+      room.type !== 'public' &&
+      !room.branchId &&
+      !(await this.isParticipant(roomId, userId))
+    ) {
+      throw new ForbiddenException('You must join this private room to access it.');
     }
 
     return room;
@@ -78,9 +108,18 @@ export class RoomsService {
   async update(
     roomId: string,
     userId: string,
-    data: Partial<{ name: string; description: string; type: 'public' | 'private' }>,
+    data: Partial<{
+      name: string;
+      description: string;
+      type: 'public' | 'private';
+      allowGuests: boolean;
+    }>,
   ) {
     await this.checkPermission(roomId, userId, ['owner', 'admin']);
+    const room = await this.findById(roomId);
+    if (room.branchId && data.type === 'public') {
+      throw new BadRequestException('Organization rooms cannot be public.');
+    }
 
     const [updated] = await this.db
       .update(schema.rooms)
@@ -98,10 +137,14 @@ export class RoomsService {
   }
 
   async joinRoom(roomId: string, userId: string) {
-    const room = await this.findById(roomId);
+    const room = await this.findById(roomId, userId);
 
-    // Проверяем, что комната публичная
-    if (room.type === 'private') {
+    const canJoinOrganizationRoom =
+      room.branchId !== null && (await this.hasBranchAccess(room.branchId, userId));
+    if (room.branchId && !canJoinOrganizationRoom) {
+      throw new ForbiddenException('Join the organization branch before entering this room.');
+    }
+    if (room.type === 'private' && !canJoinOrganizationRoom) {
       throw new ForbiddenException('Cannot join private room without invite');
     }
 
@@ -132,6 +175,10 @@ export class RoomsService {
 
   async addParticipant(roomId: string, userId: string, invitedBy: string) {
     await this.checkPermission(roomId, invitedBy, ['owner', 'admin', 'moderator']);
+    const room = await this.findById(roomId);
+    if (room.branchId && !(await this.hasBranchAccess(room.branchId, userId))) {
+      throw new ForbiddenException('Invite people who belong to this organization branch.');
+    }
 
     const existing = await this.db.query.roomParticipants.findFirst({
       where: and(
@@ -187,7 +234,8 @@ export class RoomsService {
     return updated;
   }
 
-  async getParticipants(roomId: string) {
+  async getParticipants(roomId: string, userId: string) {
+    await this.findById(roomId, userId);
     const participants = await this.db.query.roomParticipants.findMany({
       where: eq(schema.roomParticipants.roomId, roomId),
       with: {
@@ -221,14 +269,7 @@ export class RoomsService {
   }
 
   async getRoomMessages(roomId: string, userId: string) {
-    const isParticipant = await this.isParticipant(roomId, userId);
-
-    if (!isParticipant) {
-      console.warn(
-        `User ${userId} tried to access messages for room ${roomId} without being a participant`,
-      );
-      throw new ForbiddenException('Join the room to view its messages');
-    }
+    await this.assertRoomToolEnabled(roomId, userId, 'chats');
 
     const messages = await this.db.query.messages.findMany({
       where: eq(schema.messages.roomId, roomId),
@@ -275,14 +316,7 @@ export class RoomsService {
       throw new BadRequestException('A message can contain up to 10 files');
     }
 
-    const isParticipant = await this.isParticipant(roomId, userId);
-
-    if (!isParticipant) {
-      console.warn(
-        `User ${userId} tried to send message to room ${roomId} without being a participant`,
-      );
-      throw new ForbiddenException('Join the room to send messages');
-    }
+    await this.assertRoomToolEnabled(roomId, userId, 'chats');
 
     const [message] = await this.db.transaction(async (tx) => {
       if (uniqueFileIds.length) {
@@ -354,6 +388,10 @@ export class RoomsService {
 
   async createInvite(roomId: string, invitedUserId: string, invitedBy: string) {
     await this.checkPermission(roomId, invitedBy, ['owner', 'admin', 'moderator']);
+    const room = await this.findById(roomId);
+    if (room.branchId && !(await this.hasBranchAccess(room.branchId, invitedUserId))) {
+      throw new ForbiddenException('Invite people who belong to this organization branch.');
+    }
 
     const user = await this.db.query.users.findFirst({
       where: eq(schema.users.id, invitedUserId),
@@ -432,21 +470,16 @@ export class RoomsService {
     userId: string,
     allowedRoles: Array<'owner' | 'admin' | 'moderator' | 'participant'>,
   ) {
-    const participant = await this.db.query.roomParticipants.findFirst({
-      where: and(
-        eq(schema.roomParticipants.roomId, roomId),
-        eq(schema.roomParticipants.userId, userId),
-      ),
-    });
-
-    if (!participant || !allowedRoles.includes(participant.role)) {
+    const role = await this.getParticipantRole(roomId, userId);
+    if (!role || !allowedRoles.includes(role)) {
       throw new ForbiddenException('Insufficient permissions');
     }
 
-    return participant;
+    return role;
   }
 
   async setCurrentVideo(roomId: string, userId: string, videoUrl: string) {
+    await this.assertRoomToolEnabled(roomId, userId, 'video');
     await this.checkPermission(roomId, userId, ['owner', 'admin', 'moderator']);
 
     const videoInfo = this.parseVideoUrl(videoUrl);
@@ -484,8 +517,9 @@ export class RoomsService {
     });
   }
 
-  async getCurrentVideo(roomId: string) {
-    const room = await this.findById(roomId);
+  async getCurrentVideo(roomId: string, userId: string) {
+    const room = await this.findById(roomId, userId);
+    if (room.branchId) await this.assertBranchToolEnabled(room.branchId, 'video');
 
     if (!room.currentVideoUrl) {
       return null;
@@ -499,9 +533,7 @@ export class RoomsService {
   }
 
   async getRoomVideoQueue(roomId: string, userId: string) {
-    if (!(await this.isParticipant(roomId, userId))) {
-      throw new ForbiddenException('Join the room to view its video queue');
-    }
+    await this.assertRoomToolEnabled(roomId, userId, 'queue');
 
     return this.db
       .select()
@@ -511,9 +543,7 @@ export class RoomsService {
   }
 
   async addVideoToQueue(roomId: string, userId: string, videoUrl: string) {
-    if (!(await this.isParticipant(roomId, userId))) {
-      throw new ForbiddenException('Join the room to add videos to its queue');
-    }
+    await this.assertRoomToolEnabled(roomId, userId, 'queue');
 
     const videoInfo = this.parseVideoUrl(videoUrl);
     if (!videoInfo) {
@@ -555,6 +585,7 @@ export class RoomsService {
   }
 
   async removeVideoFromQueue(roomId: string, queueItemId: string, userId: string) {
+    await this.assertRoomToolEnabled(roomId, userId, 'queue');
     const role = await this.getParticipantRole(roomId, userId);
     if (!role) {
       throw new ForbiddenException('Join the room to manage its video queue');
@@ -580,6 +611,7 @@ export class RoomsService {
   }
 
   async advanceVideoQueue(roomId: string, userId: string, expectedVideoId: string | null) {
+    await this.assertRoomToolEnabled(roomId, userId, 'queue');
     await this.checkPermission(roomId, userId, ['owner', 'admin', 'moderator']);
 
     return this.db.transaction(async (tx) => {
@@ -668,7 +700,44 @@ export class RoomsService {
       ),
     });
 
-    return !!participant;
+    if (!participant) return false;
+    const room = await this.db.query.rooms.findFirst({
+      where: eq(schema.rooms.id, roomId),
+    });
+    if (room && room.type !== 'public' && !room.allowGuests && (await this.isGuestUser(userId))) {
+      return false;
+    }
+    return Boolean(room && (!room.branchId || (await this.hasBranchAccess(room.branchId, userId))));
+  }
+
+  async isRoomToolEnabled(roomId: string, userId: string, tool: RoomToolId) {
+    if (!(await this.isParticipant(roomId, userId))) return false;
+    const room = await this.db.query.rooms.findFirst({
+      where: eq(schema.rooms.id, roomId),
+    });
+    if (!room) return false;
+    if (!room.branchId) return true;
+
+    return this.isBranchToolEnabled(room.branchId, tool);
+  }
+
+  private async isBranchToolEnabled(branchId: string, tool: RoomToolId) {
+    const branch = await this.db.query.organizationBranches.findFirst({
+      where: eq(schema.organizationBranches.id, branchId),
+    });
+    return Boolean(branch?.enabledTools.includes(tool));
+  }
+
+  private async assertBranchToolEnabled(branchId: string, tool: RoomToolId) {
+    if (!(await this.isBranchToolEnabled(branchId, tool))) {
+      throw new ForbiddenException(`The ${tool} tool is not available in this room.`);
+    }
+  }
+
+  async assertRoomToolEnabled(roomId: string, userId: string, tool: RoomToolId) {
+    if (!(await this.isRoomToolEnabled(roomId, userId, tool))) {
+      throw new ForbiddenException(`The ${tool} tool is not available in this room.`);
+    }
   }
 
   async getParticipantRole(roomId: string, userId: string) {
@@ -679,7 +748,85 @@ export class RoomsService {
       ),
     });
 
-    return participant?.role;
+    if (!participant) return undefined;
+    const room = await this.db.query.rooms.findFirst({
+      where: eq(schema.rooms.id, roomId),
+    });
+    if (!room) return undefined;
+    if (!room.branchId) return participant.role;
+
+    const branchRole = await this.getBranchRole(room.branchId, userId);
+    if (!branchRole) return undefined;
+    if (participant.role === 'owner') return participant.role;
+    return branchRole === 'admin' || branchRole === 'teacher' ? 'admin' : participant.role;
+  }
+
+  private async assertCanCreateBranchRoom(userId: string, branchId: string) {
+    const [branch] = await this.db
+      .select({
+        id: schema.organizationBranches.id,
+        archivedAt: schema.organizationBranches.archivedAt,
+      })
+      .from(schema.organizationBranches)
+      .where(eq(schema.organizationBranches.id, branchId))
+      .limit(1);
+
+    if (!branch || branch.archivedAt) {
+      throw new NotFoundException('Active organization branch not found');
+    }
+
+    const role = await this.getBranchRole(branchId, userId);
+    if (role !== 'admin' && role !== 'teacher') {
+      throw new ForbiddenException('Only company administrators and teachers can create rooms.');
+    }
+  }
+
+  private async hasBranchAccess(branchId: string, userId: string) {
+    return Boolean(await this.getBranchRole(branchId, userId));
+  }
+
+  private async isGuestUser(userId: string) {
+    const user = await this.db.query.users.findFirst({
+      where: eq(schema.users.id, userId),
+      columns: { isGuest: true },
+    });
+    return user?.isGuest ?? false;
+  }
+
+  private async getBranchRole(branchId: string, userId: string) {
+    const [branch] = await this.db
+      .select({ organizationId: schema.organizationBranches.organizationId })
+      .from(schema.organizationBranches)
+      .where(eq(schema.organizationBranches.id, branchId))
+      .limit(1);
+
+    if (!branch) return undefined;
+
+    const [administrator] = await this.db
+      .select({ id: schema.organizationAdministrators.id })
+      .from(schema.organizationAdministrators)
+      .where(
+        and(
+          eq(schema.organizationAdministrators.organizationId, branch.organizationId),
+          eq(schema.organizationAdministrators.userId, userId),
+        ),
+      )
+      .limit(1);
+    if (administrator) return 'admin' as const;
+
+    const [membership] = await this.db
+      .select({ role: schema.organizationMemberships.role })
+      .from(schema.organizationMemberships)
+      .where(
+        and(
+          eq(schema.organizationMemberships.branchId, branchId),
+          eq(schema.organizationMemberships.userId, userId),
+          eq(schema.organizationMemberships.status, 'active'),
+        ),
+      )
+      .limit(1);
+
+    return membership?.role;
   }
 
   async saveVideoProgress(
@@ -689,10 +836,7 @@ export class RoomsService {
     currentTime: number,
     duration?: number,
   ) {
-    // Check if user is a participant
-    if (!(await this.isParticipant(roomId, userId))) {
-      throw new ForbiddenException('Not a participant of this room');
-    }
+    await this.assertRoomToolEnabled(roomId, userId, 'video');
 
     // Find existing progress record
     const existing = await this.db.query.userVideoProgress.findFirst({
@@ -734,6 +878,7 @@ export class RoomsService {
   }
 
   async getVideoProgress(roomId: string, userId: string, videoId: string) {
+    await this.assertRoomToolEnabled(roomId, userId, 'video');
     const progress = await this.db.query.userVideoProgress.findFirst({
       where: and(
         eq(schema.userVideoProgress.roomId, roomId),

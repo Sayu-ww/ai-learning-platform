@@ -4,6 +4,8 @@
 
 > Проект находится в разработке. Наличие кода для функции не означает, что весь её сценарий проверен end-to-end. Актуальный статус приведён ниже.
 
+**Нужна инструкция запуска?** См. пошаговый [RUN_GUIDE.md](./RUN_GUIDE.md) для браузера, Docker и Electron.
+
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.3-blue)](https://www.typescriptlang.org/)
 [![NestJS](https://img.shields.io/badge/NestJS-10-red)](https://nestjs.com/)
 [![React](https://img.shields.io/badge/React-18-61dafb)](https://react.dev/)
@@ -134,61 +136,22 @@ video:state-changed // Broadcast to all
 
 ## 🚀 Быстрый старт
 
-### Требования
-
-- Node.js >= 20
-- PostgreSQL 16 (или Docker)
-- MinIO (через Docker Compose или самостоятельную установку)
-- pnpm
-
-### Установка
+### Быстрый запуск
 
 ```bash
-# Клонируйте репозиторий и перейдите в его корень
-git clone <repo-url>
-cd ai-learning-platform
-
-# Остальные команды выполняйте из корня репозитория
+corepack enable
+corepack prepare pnpm@10 --activate
 pnpm install
-pnpm --dir backend install
-pnpm --dir frontend install
-cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env
-# Укажите DATABASE_URL в backend/.env
-```
-
-### С Docker (опционально)
-
-```bash
-# Из корня репозитория
-pnpm docker:up
-# Дождитесь готовности PostgreSQL, затем примените уже созданные миграции
+pnpm --dir backend install --frozen-lockfile
+pnpm --dir frontend install --frozen-lockfile
+cp -n backend/.env.example backend/.env
+cp -n frontend/.env.example frontend/.env
+docker compose up -d postgres redis minio
 pnpm db:migrate
-```
-
-Без Docker запустите PostgreSQL 16 самостоятельно и настройте `DATABASE_URL` в `backend/.env`.
-Для файлов и вложений также должен быть доступен MinIO; параметры `MINIO_*` находятся в `backend/.env`.
-Bucket из `MINIO_BUCKET` создаётся backend автоматически. Миграции уже включены в репозиторий —
-после проверки `DATABASE_URL` примените их командой `pnpm db:migrate`. Не запускайте миграцию,
-пока не убедитесь, что подключаетесь к нужной базе.
-
-Файлы хранятся приватно в MinIO, метаданные — в PostgreSQL. Максимум — 100 МБ на файл и 10
-вложений в одном сообщении. Вложения доступны в чатах комнаты и с ИИ; ИИ передаёт провайдеру
-изображения до 5 МБ (не более трёх) и текстовые файлы в пределах 256 КБ суммарно. Другие файлы
-можно хранить и скачивать, но ИИ их не анализирует. Файлы, добавленные к сообщению комнаты,
-попадают в личную библиотеку отправителя; участник комнаты может сохранить доступное вложение
-в свою библиотеку. Проекты приватны и поддерживают файлы, заметки, сообщения комнаты, ответы ИИ
-и ссылки на курсы/уроки.
-
-Запустите backend и frontend из корня репозитория:
-
-```bash
 pnpm dev
 ```
 
-- Backend: http://localhost:3000
-- API Docs: http://localhost:3000/api/docs
-- Frontend: http://localhost:5173
+Откройте http://localhost:5173. Перед миграцией проверьте `DATABASE_URL`; для подробного описания локального, Docker и Electron запусков читайте [RUN_GUIDE.md](./RUN_GUIDE.md). Для desktop-упаковки и настройки удалённого backend см. [desktop/README.md](./desktop/README.md).
 
 ---
 
@@ -206,6 +169,7 @@ pnpm dev
 
 ## 📚 Документация
 
+- [RUN_GUIDE.md](./RUN_GUIDE.md) - Пошаговый запуск браузерной версии, Electron и Docker.
 - [ARCHITECTURE.md](./ARCHITECTURE.md) - Детальная архитектура системы
 - [DEVELOPMENT.md](./DEVELOPMENT.md) - Руководство разработчика
 - [STATUS.md](./STATUS.md) - Исторический снимок статуса (устарел)

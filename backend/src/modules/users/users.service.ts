@@ -11,7 +11,7 @@ type ProfileInsert = InferInsertModel<typeof schema.profiles>;
 export class UsersService {
   constructor(@Inject(DATABASE_CONNECTION) private db: Database) {}
 
-  async create(data: Pick<UserInsert, 'email' | 'passwordHash' | 'role'>) {
+  async create(data: Pick<UserInsert, 'email' | 'passwordHash' | 'role'> & { isGuest?: boolean }) {
     const [user] = await this.db.insert(schema.users).values(data).returning();
     return user;
   }
@@ -46,13 +46,20 @@ export class UsersService {
     return users.map(({ passwordHash, ...user }) => user);
   }
 
-  async update(id: string, data: Partial<Pick<UserInsert, 'email' | 'role'>>) {
+  async update(
+    id: string,
+    data: Partial<Pick<UserInsert, 'email' | 'passwordHash' | 'role' | 'isGuest'>>,
+  ) {
     const [updated] = await this.db
       .update(schema.users)
       .set({ ...data, updatedAt: new Date() })
       .where(eq(schema.users.id, id))
       .returning();
     return updated;
+  }
+
+  async delete(id: string) {
+    await this.db.delete(schema.users).where(eq(schema.users.id, id));
   }
 
   async createProfile(

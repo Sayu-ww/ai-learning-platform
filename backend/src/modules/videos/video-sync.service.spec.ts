@@ -5,6 +5,21 @@ import type { RoomsService } from '@modules/rooms/rooms.service';
 import { VideoSyncService } from './video-sync.service';
 
 describe('VideoSyncService', () => {
+  it('does not expose sync state to users who are not room participants', async () => {
+    const findFirst = vi.fn();
+    const db = { query: { videoSyncState: { findFirst } } } as unknown as Database;
+    const roomsService = {
+      findById: vi.fn().mockResolvedValue({ id: 'room-id' }),
+      isParticipant: vi.fn().mockResolvedValue(false),
+    } as unknown as RoomsService;
+    const service = new VideoSyncService(db, roomsService);
+
+    await expect(
+      service.getSyncStateForParticipant('room-id', 'outsider-id'),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    expect(findFirst).not.toHaveBeenCalled();
+  });
+
   it('initializes state before enabling synchronization for moderators', async () => {
     const state = {
       id: 'state-id',

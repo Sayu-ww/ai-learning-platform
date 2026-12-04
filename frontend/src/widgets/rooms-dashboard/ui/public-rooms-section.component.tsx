@@ -7,6 +7,7 @@ interface Props {
   rooms: Room[];
   myRooms: MyRoom[];
   isLoading: boolean;
+  searchTerm: string;
   isJoining: (roomId: string) => boolean;
   hasJoinError: boolean;
   onJoin: (roomId: string, isMember: boolean, onOpen: () => void) => void;
@@ -16,6 +17,7 @@ export function PublicRoomsSection({
   rooms,
   myRooms,
   isLoading,
+  searchTerm,
   isJoining,
   hasJoinError,
   onJoin,
@@ -39,7 +41,7 @@ export function PublicRoomsSection({
           </CardContent>
         </Card>
       ) : rooms.length ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid max-h-[42rem] gap-4 overflow-y-auto pr-2 md:grid-cols-2 xl:grid-cols-3">
           {rooms.map((room) => {
             const isMember = myRooms.some((myRoom) => myRoom.id === room.id);
             return (
@@ -56,7 +58,9 @@ export function PublicRoomsSection({
       ) : (
         <Card>
           <CardContent className="text-muted-foreground p-6 text-sm">
-            There are no public rooms yet. Create one and invite others to join.
+            {searchTerm.trim()
+              ? 'No public rooms match your search.'
+              : 'There are no public rooms yet. Create one and invite others to join.'}
           </CardContent>
         </Card>
       )}

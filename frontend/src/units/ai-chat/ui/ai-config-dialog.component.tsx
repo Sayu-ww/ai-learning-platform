@@ -9,6 +9,11 @@ import {
   DialogTrigger,
   Input,
   Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from '@shared/ui';
 import type { AIConfig } from '../type/ai-chat.type';
 
@@ -63,18 +68,19 @@ export function AIConfigDialog({ config, onSave }: Props) {
         <div className="space-y-4 py-4">
           <div className="space-y-2">
             <Label htmlFor="provider">Provider</Label>
-            <select
-              id="provider"
+            <Select
               value={draft.provider}
-              onChange={(event) =>
-                handleProviderChange(event.target.value as AIConfig['provider'])
-              }
-              className="bg-background h-10 w-full rounded-lg border px-3 text-sm"
+              onValueChange={(value) => handleProviderChange(value as AIConfig['provider'])}
             >
-              <option value="omniroute">OmniRoute</option>
-              <option value="ollama">Ollama</option>
-              <option value="openai">OpenAI-compatible</option>
-            </select>
+              <SelectTrigger id="provider">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="omniroute">OmniRoute</SelectItem>
+                <SelectItem value="ollama">Ollama</SelectItem>
+                <SelectItem value="openai">OpenAI-compatible</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           <ConfigField
             id="api-host"
@@ -98,9 +104,7 @@ export function AIConfigDialog({ config, onSave }: Props) {
             }
             value={draft.apiKey}
             placeholder={
-              draft.provider === 'omniroute'
-                ? 'Gateway bearer key'
-                : 'Optional for local models'
+              draft.provider === 'omniroute' ? 'Gateway bearer key' : 'Optional for local models'
             }
             onChange={(apiKey) => setDraft({ ...draft, apiKey })}
             isSecret

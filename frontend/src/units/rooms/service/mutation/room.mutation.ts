@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { roomsApi } from '../../api/rooms.api';
+import type { CreateRoomRequest } from '../../type/room.type';
 import { roomQueryKeys } from '../query/room.query';
 
 export function useCreateRoomMutation() {
@@ -8,6 +9,21 @@ export function useCreateRoomMutation() {
   return useMutation({
     mutationFn: roomsApi.create,
     onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: roomQueryKeys.mine() }),
+        queryClient.invalidateQueries({ queryKey: roomQueryKeys.public(20) }),
+      ]);
+    },
+  });
+}
+
+export function useUpdateRoomMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ roomId, data }: { roomId: string; data: Partial<CreateRoomRequest> }) =>
+      roomsApi.updateRoom(roomId, data),
+    onSuccess: async (room) => {
+      queryClient.setQueryData(roomQueryKeys.detail(room.id), room);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: roomQueryKeys.mine() }),
         queryClient.invalidateQueries({ queryKey: roomQueryKeys.public(20) }),

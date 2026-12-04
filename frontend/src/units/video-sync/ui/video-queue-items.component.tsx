@@ -12,7 +12,7 @@ interface Props {
 
 export function VideoQueueItems({ items, userId, isAdmin, isRemoving, onRemove }: Props) {
   return (
-    <ol className="max-h-80 space-y-2 overflow-y-auto">
+    <ol className="max-h-48 space-y-2 overflow-y-auto pr-2">
       {items.map((item, index) => (
         <li key={item.id} className="bg-muted/40 flex items-center gap-3 rounded-xl p-3">
           <span className="text-muted-foreground w-5 text-sm">{index + 1}</span>

@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import type { Database } from '@database/database.module';
 import { RoomsService } from './rooms.service';
@@ -15,6 +15,7 @@ describe('RoomsService invitations', () => {
     const db = {
       query: {
         roomParticipants: { findFirst: findParticipant },
+        rooms: { findFirst: vi.fn().mockResolvedValue({ branchId: null }) },
         users: { findFirst: vi.fn().mockResolvedValue({ id: 'guest-id' }) },
         roomInvites: { findFirst: findFirstInvite },
       },
@@ -39,6 +40,7 @@ describe('RoomsService invitations', () => {
     const db = {
       query: {
         roomParticipants: { findFirst: findParticipant },
+        rooms: { findFirst: vi.fn().mockResolvedValue({ branchId: null }) },
         users: { findFirst: vi.fn().mockResolvedValue({ id: 'guest-id' }) },
         roomInvites: { findFirst: findFirstInvite },
       },
@@ -52,6 +54,82 @@ describe('RoomsService invitations', () => {
 
     expect(findFirstInvite).not.toHaveBeenCalled();
     expect(insert).not.toHaveBeenCalled();
+  });
+});
+
+describe('RoomsService guest admission', () => {
+  it('rejects a guest from a private room that does not allow guest participants', async () => {
+    const db = {
+      query: {
+        rooms: {
+          findFirst: vi.fn().mockResolvedValue({
+            id: 'room-id',
+            type: 'private',
+            allowGuests: false,
+          }),
+        },
+        users: { findFirst: vi.fn().mockResolvedValue({ isGuest: true }) },
+      },
+    } as unknown as Database;
+    const service = new RoomsService(db);
+
+    await expect(service.joinRoom('room-id', 'guest-id')).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+  });
+
+  it('allows guests to join public rooms without a separate guest flag', async () => {
+    const room = {
+      id: 'room-id',
+      type: 'public',
+      branchId: null,
+      allowGuests: false,
+    };
+    const findParticipant = vi
+      .fn()
+      .mockResolvedValueOnce(undefined)
+      .mockResolvedValueOnce({ id: 'participant-id', userId: 'guest-id' });
+    const insertValues = vi.fn().mockResolvedValue([]);
+    const db = {
+      query: {
+        rooms: { findFirst: vi.fn().mockResolvedValue(room) },
+        users: { findFirst: vi.fn().mockResolvedValue({ isGuest: true }) },
+        roomParticipants: { findFirst: findParticipant },
+      },
+      insert: vi.fn(() => ({ values: insertValues })),
+    } as unknown as Database;
+    const service = new RoomsService(db);
+
+    await expect(service.joinRoom('room-id', 'guest-id')).resolves.toEqual(room);
+    await expect(service.isParticipant('room-id', 'guest-id')).resolves.toBe(true);
+    expect(insertValues).toHaveBeenCalledWith({
+      roomId: 'room-id',
+      userId: 'guest-id',
+      role: 'participant',
+    });
+  });
+});
+
+describe('RoomsService private room access', () => {
+  it('rejects a non-participant from reading a private room', async () => {
+    const db = {
+      query: {
+        rooms: {
+          findFirst: vi.fn().mockResolvedValue({
+            id: 'room-id',
+            type: 'private',
+            branchId: null,
+            allowGuests: true,
+          }),
+        },
+        roomParticipants: { findFirst: vi.fn().mockResolvedValue(undefined) },
+      },
+    } as unknown as Database;
+    const service = new RoomsService(db);
+
+    await expect(service.findById('room-id', 'outsider-id')).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
   });
 });
 
@@ -94,6 +172,8 @@ describe('RoomsService video queue', () => {
     const db = {
       query: {
         roomParticipants: { findFirst: vi.fn().mockResolvedValue({ role: 'participant' }) },
+        rooms: { findFirst: vi.fn().mockResolvedValue({ branchId: null }) },
+        users: { findFirst: vi.fn().mockResolvedValue({ isGuest: false }) },
       },
       transaction,
     } as unknown as Database;
@@ -124,6 +204,8 @@ describe('RoomsService video queue', () => {
     const db = {
       query: {
         roomParticipants: { findFirst: vi.fn().mockResolvedValue({ role: 'owner' }) },
+        rooms: { findFirst: vi.fn().mockResolvedValue({ branchId: null }) },
+        users: { findFirst: vi.fn().mockResolvedValue({ isGuest: false }) },
       },
       transaction,
     } as unknown as Database;
@@ -173,6 +255,8 @@ describe('RoomsService video queue', () => {
     const db = {
       query: {
         roomParticipants: { findFirst: vi.fn().mockResolvedValue({ role: 'owner' }) },
+        rooms: { findFirst: vi.fn().mockResolvedValue({ branchId: null }) },
+        users: { findFirst: vi.fn().mockResolvedValue({ isGuest: false }) },
       },
       transaction,
     } as unknown as Database;
@@ -188,5 +272,34 @@ describe('RoomsService video queue', () => {
     });
     expect(update).toHaveBeenCalledOnce();
     expect(deleteMock).toHaveBeenCalledOnce();
+  });
+});
+
+describe('RoomsService organization room tools', () => {
+  it('does not expose room tools disabled by the branch policy', async () => {
+    const limit = vi
+      .fn()
+      .mockResolvedValueOnce([{ organizationId: 'organization-id' }])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ role: 'student' }]);
+    const where = vi.fn(() => ({ limit }));
+    const from = vi.fn(() => ({ where }));
+    const db = {
+      select: vi.fn(() => ({ from })),
+      query: {
+        roomParticipants: { findFirst: vi.fn().mockResolvedValue({ role: 'participant' }) },
+        rooms: { findFirst: vi.fn().mockResolvedValue({ branchId: 'branch-id' }) },
+        users: { findFirst: vi.fn().mockResolvedValue({ isGuest: false }) },
+        organizationBranches: {
+          findFirst: vi.fn().mockResolvedValue({ enabledTools: ['video'] }),
+        },
+      },
+    } as unknown as Database;
+    const service = new RoomsService(db);
+
+    await expect(service.isRoomToolEnabled('room-id', 'student-id', 'whiteboard')).resolves.toBe(
+      false,
+    );
+    expect(db.query.organizationBranches.findFirst).toHaveBeenCalledOnce();
   });
 });

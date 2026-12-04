@@ -1,4 +1,5 @@
 import { Module, forwardRef } from '@nestjs/common';
+import { AuthorizationModule } from '@common/authorization/authorization.module';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { RoomsGateway } from './rooms.gateway';
@@ -12,6 +13,7 @@ import { WsJwtGuard } from './guards/ws-jwt.guard';
 
 @Module({
   imports: [
+    AuthorizationModule,
     forwardRef(() => RoomsModule),
     VideosModule,
     JwtModule.registerAsync({

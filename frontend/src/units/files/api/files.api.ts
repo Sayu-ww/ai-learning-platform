@@ -7,6 +7,9 @@ export const filesApi = {
     return response.data;
   },
 
+  listOrganization: async (branchId: string): Promise<StoredFile[]> =>
+    (await apiClient.get(`/files/organization/${branchId}`)).data,
+
   upload: async (file: File): Promise<StoredFile> => {
     const data = new FormData();
     data.append('file', file);
@@ -16,8 +19,21 @@ export const filesApi = {
     return response.data;
   },
 
+  uploadOrganization: async (branchId: string, file: File): Promise<StoredFile> => {
+    const data = new FormData();
+    data.append('file', file);
+    const response = await apiClient.post(`/files/organization/${branchId}`, data, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return response.data;
+  },
+
   delete: async (fileId: string): Promise<void> => {
     await apiClient.delete(`/files/${fileId}`);
+  },
+
+  deleteOrganization: async (branchId: string, fileId: string): Promise<void> => {
+    await apiClient.delete(`/files/organization/${branchId}/${fileId}`);
   },
 
   saveToLibrary: async (fileId: string): Promise<StoredFile> =>

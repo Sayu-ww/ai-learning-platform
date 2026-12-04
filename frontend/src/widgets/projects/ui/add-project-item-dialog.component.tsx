@@ -5,6 +5,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@shared/ui';
+import { useTranslation } from 'react-i18next';
 import { ProjectAddItemForm } from './project-add-item-form.component';
 
 interface Props {
@@ -14,12 +15,13 @@ interface Props {
 }
 
 export function AddProjectItemDialog({ projectId, open, onOpenChange }: Props) {
+  const { t } = useTranslation();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add material</DialogTitle>
-          <DialogDescription>Save a note, file, or course reference to this project.</DialogDescription>
+          <DialogTitle>{t('projectsPage.addMaterial')}</DialogTitle>
+          <DialogDescription>{t('projectsPage.addDescription')}</DialogDescription>
         </DialogHeader>
         <ProjectAddItemForm projectId={projectId} onSuccess={() => onOpenChange(false)} />
       </DialogContent>

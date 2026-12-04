@@ -43,7 +43,7 @@ export function FileContextMenu({ file, roomId, children }: Props) {
         label="File actions"
         actions={[
           {
-            label: 'Save to My Files',
+            label: 'Keep for projects',
             disabled: saveToLibrary.isPending,
             onSelect: () => saveToLibrary.mutate(file.id),
           },
@@ -63,7 +63,7 @@ export function FileContextMenu({ file, roomId, children }: Props) {
       )}
       {saveToLibrary.isSuccess && !dialogOpen && (
         <p role="status" className="text-muted-foreground text-xs">
-          Saved to My Files.
+          File is available in projects.
         </p>
       )}
       {dialogOpen && (

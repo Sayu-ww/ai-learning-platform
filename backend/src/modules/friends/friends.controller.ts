@@ -13,11 +13,14 @@ import {
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { FriendsService } from './friends.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RoleGuard } from '@common/guards/role.guard';
+import { Roles, USER_ROLES } from '@common/decorators/roles.decorator';
 import type { AuthenticatedRequest } from '@common/types/authenticated-request';
 
 @ApiTags('friends')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RoleGuard)
+@Roles(...USER_ROLES)
 @Controller('friends')
 export class FriendsController {
   constructor(private friendsService: FriendsService) {}
@@ -39,7 +42,10 @@ export class FriendsController {
   @Post(':friendId')
   @ApiOperation({ summary: 'Send friend request' })
   @ApiResponse({ status: 201, description: 'Friend request sent' })
-  async sendFriendRequest(@Request() req: AuthenticatedRequest, @Param('friendId') friendId: string) {
+  async sendFriendRequest(
+    @Request() req: AuthenticatedRequest,
+    @Param('friendId') friendId: string,
+  ) {
     return this.friendsService.sendFriendRequest(req.user.userId, friendId);
   }
 
@@ -47,7 +53,10 @@ export class FriendsController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Accept friend request' })
   @ApiResponse({ status: 200, description: 'Friend request accepted' })
-  async acceptFriendRequest(@Request() req: AuthenticatedRequest, @Param('requestId') requestId: string) {
+  async acceptFriendRequest(
+    @Request() req: AuthenticatedRequest,
+    @Param('requestId') requestId: string,
+  ) {
     return this.friendsService.acceptFriendRequest(requestId, req.user.userId);
   }
 
@@ -55,7 +64,10 @@ export class FriendsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Reject friend request' })
   @ApiResponse({ status: 204, description: 'Friend request rejected' })
-  async rejectFriendRequest(@Request() req: AuthenticatedRequest, @Param('requestId') requestId: string) {
+  async rejectFriendRequest(
+    @Request() req: AuthenticatedRequest,
+    @Param('requestId') requestId: string,
+  ) {
     await this.friendsService.rejectFriendRequest(requestId, req.user.userId);
   }
 

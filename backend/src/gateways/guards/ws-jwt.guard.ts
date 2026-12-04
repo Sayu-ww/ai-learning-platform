@@ -3,6 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { WsException } from '@nestjs/websockets';
 import type { Socket } from 'socket.io';
+import { USER_ROLES, type UserRole } from '@common/decorators/roles.decorator';
 
 export interface AuthenticatedSocket extends Socket {
   userId: string;
@@ -24,6 +25,9 @@ export class WsJwtGuard implements CanActivate {
 
   authenticateClient(client: AuthenticatedSocket): void {
     if (client.userId) {
+      if (!USER_ROLES.includes(client.role as UserRole)) {
+        throw new WsException('A valid user role is required');
+      }
       return;
     }
 
@@ -43,6 +47,9 @@ export class WsJwtGuard implements CanActivate {
       }>(token, {
         secret: this.configService.get<string>('JWT_SECRET'),
       });
+      if (!USER_ROLES.includes(payload.role as UserRole)) {
+        throw new WsException('A valid user role is required');
+      }
 
       client.userId = payload.sub;
       client.email = payload.email;

@@ -1,18 +1,20 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button, Card, CardContent } from '@shared/ui';
 import { useDeleteFileMutation, useFilesQuery, useUploadFileMutation } from '@units/files';
 import { FileRows } from './file-rows.component';
 
 export function FileLibrary() {
+  const { t } = useTranslation();
   const filesQuery = useFilesQuery();
   const upload = useUploadFileMutation();
   const remove = useDeleteFileMutation();
-  const [uploadError, setUploadError] = useState('');
+  const [uploadError, setUploadError] = useState(false);
   const [uploadingCount, setUploadingCount] = useState(0);
 
   const handleFiles = async (selected: FileList | null) => {
     if (!selected?.length) return;
-    setUploadError('');
+    setUploadError(false);
     setUploadingCount(selected.length);
     try {
       for (const file of Array.from(selected)) {
@@ -20,7 +22,7 @@ export function FileLibrary() {
         setUploadingCount((count) => count - 1);
       }
     } catch {
-      setUploadError('Upload failed. Check that the file is under 100 MB and try again.');
+      setUploadError(true);
       setUploadingCount(0);
     }
   };
@@ -29,12 +31,12 @@ export function FileLibrary() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-primary text-sm font-medium">Your learning materials</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight">My Files</h1>
-          <p className="text-muted-foreground mt-2 text-sm">Private files saved to your library.</p>
+          <p className="text-primary text-sm font-medium">{t('files.eyebrow')}</p>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight">{t('files.title')}</h1>
+          <p className="text-muted-foreground mt-2 text-sm">{t('files.description')}</p>
         </div>
         <label className="bg-primary text-primary-foreground inline-flex min-h-11 cursor-pointer items-center rounded-xl px-4 text-sm font-semibold">
-          {uploadingCount ? `Uploading ${uploadingCount}...` : 'Upload files'}
+          {uploadingCount ? t('files.uploadingCount', { count: uploadingCount }) : t('files.upload')}
           <input
             type="file"
             multiple
@@ -49,23 +51,23 @@ export function FileLibrary() {
       </header>
       {uploadError && (
         <p role="alert" className="text-destructive text-sm">
-          {uploadError}
+          {t('files.uploadError')}
         </p>
       )}
       {remove.isError && (
         <p role="alert" className="text-destructive text-sm">
-          Could not delete the file.
+          {t('files.deleteError')}
         </p>
       )}
       {filesQuery.isError && (
         <Card>
           <CardContent className="text-destructive p-5 text-sm">
-            Could not load your files.
+            {t('files.loadError')}
           </CardContent>
         </Card>
       )}
       {filesQuery.isLoading ? (
-        <p className="text-muted-foreground text-sm">Loading files...</p>
+        <p className="text-muted-foreground text-sm">{t('files.loading')}</p>
       ) : (
         <FileRows
           files={filesQuery.data ?? []}
@@ -75,7 +77,7 @@ export function FileLibrary() {
       )}
       {filesQuery.isError && (
         <Button variant="outline" onClick={() => void filesQuery.refetch()}>
-          Retry
+          {t('common.retry')}
         </Button>
       )}
     </div>

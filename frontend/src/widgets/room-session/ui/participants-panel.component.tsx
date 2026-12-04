@@ -1,4 +1,5 @@
 import { Users } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@shared/ui';
 import type { RoomParticipantDetails } from '@units/rooms';
 
@@ -7,13 +8,14 @@ interface Props {
 }
 
 export function ParticipantsPanel({ participants }: Props) {
+  const { t } = useTranslation();
   return (
     <Card className="rounded-2xl">
       <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
-        <CardTitle className="text-base">People in this room</CardTitle>
+        <CardTitle className="text-base">{t('roomSession.people')}</CardTitle>
         <Users className="text-muted-foreground size-4" />
       </CardHeader>
-      <CardContent className="space-y-2">
+      <CardContent className="max-h-44 space-y-2 overflow-y-auto pr-2">
         {participants.length ? (
           participants.map((participant) => {
             const name = participant.user.profile?.displayName || participant.user.email;
@@ -28,14 +30,14 @@ export function ParticipantsPanel({ participants }: Props) {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{name}</span>
                   <span className="text-muted-foreground block text-xs capitalize">
-                    {participant.role}
+                    {t(`organizations.${participant.role}`)}
                   </span>
                 </span>
               </div>
             );
           })
         ) : (
-          <p className="text-muted-foreground py-3 text-sm">No participants yet.</p>
+          <p className="text-muted-foreground py-3 text-sm">{t('roomSession.noParticipants')}</p>
         )}
       </CardContent>
     </Card>

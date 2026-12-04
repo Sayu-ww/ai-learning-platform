@@ -6,11 +6,23 @@ import type {
   CurrentUserResponse,
   Profile,
   UpdateProfileRequest,
+  GuestEntryRequest,
+  LinkGuestAccountRequest,
 } from '../type/auth.type';
 
 export const authApi = {
   register: async (data: RegisterRequest): Promise<AuthResponse> => {
     const response = await apiClient.post('/auth/register', data);
+    return response.data;
+  },
+
+  guestEntry: async (data: GuestEntryRequest): Promise<AuthResponse> => {
+    const response = await apiClient.post('/auth/guest-entry', data);
+    return response.data;
+  },
+
+  linkGuest: async (data: LinkGuestAccountRequest): Promise<AuthResponse> => {
+    const response = await apiClient.post('/auth/link-guest', data);
     return response.data;
   },
 
@@ -33,7 +45,7 @@ export const authApi = {
     return response.data;
   },
 
-  updateProfile: async (data: UpdateProfileRequest): Promise<Profile> => {
+  updateProfile: async (data: Partial<UpdateProfileRequest>): Promise<Profile> => {
     const response = await apiClient.put('/users/me/profile', data);
     return response.data;
   },

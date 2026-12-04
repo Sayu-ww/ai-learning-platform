@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { useLogin } from '@units/auth';
 import {
   Button,
@@ -16,6 +17,7 @@ import {
 } from '@shared/ui';
 
 export function LoginForm() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -29,18 +31,18 @@ export function LoginForm() {
   return (
     <Card className="border-border/70 shadow-foreground/5 shadow-xl">
       <CardHeader className="space-y-2 pb-5">
-        <CardTitle className="text-2xl font-semibold tracking-tight">Welcome back</CardTitle>
-        <CardDescription>Sign in to pick up where you left off.</CardDescription>
+        <CardTitle className="text-2xl font-semibold tracking-tight">{t('auth.welcomeBack')}</CardTitle>
+        <CardDescription>{t('auth.loginDescription')}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="space-y-2">
-            <Label htmlFor="email">Email address</Label>
+            <Label htmlFor="email">{t('auth.emailAddress')}</Label>
             <Input
               id="email"
               name="email"
               type="email"
-              placeholder="you@example.com"
+              placeholder={t('auth.emailPlaceholder')}
               autoComplete="email"
               required
               value={email}
@@ -49,12 +51,12 @@ export function LoginForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">{t('auth.password')}</Label>
             <Input
               id="password"
               name="password"
               type="password"
-              placeholder="Enter your password"
+              placeholder={t('auth.passwordPlaceholder')}
               autoComplete="current-password"
               required
               value={password}
@@ -67,23 +69,28 @@ export function LoginForm() {
               role="alert"
               className="border-destructive/20 bg-destructive/10 rounded-xl border p-3"
             >
-              <p className="text-destructive text-sm">Invalid credentials. Please try again.</p>
+              <p className="text-destructive text-sm">{t('auth.invalidCredentials')}</p>
             </div>
           )}
 
           <Button type="submit" disabled={login.isPending} className="w-full rounded-xl">
-            {login.isPending ? 'Signing in...' : 'Sign in'}
+            {login.isPending ? t('auth.signingIn') : t('auth.signIn')}
             {!login.isPending && <ArrowRight className="ml-2 size-4" />}
           </Button>
         </form>
       </CardContent>
       <CardFooter className="justify-center border-t px-6 py-5">
-        <p className="text-muted-foreground text-sm">
-          New to LearnTogether?{' '}
-          <Link to="/register" className="text-primary font-semibold hover:underline">
-            Create an account
+        <div className="text-muted-foreground flex flex-col items-center gap-2 text-sm">
+          <p>
+            {t('auth.newToLearnTogether')}{' '}
+            <Link to="/register" className="text-primary font-semibold hover:underline">
+              {t('auth.createAccount')}
+            </Link>
+          </p>
+          <Link to="/guest" className="text-primary font-semibold hover:underline">
+            {t('auth.guestLink')}
           </Link>
-        </p>
+        </div>
       </CardFooter>
     </Card>
   );

@@ -6,9 +6,12 @@ import {
   WebSocketServer,
 } from '@nestjs/websockets';
 import { UseGuards } from '@nestjs/common';
+import { RoleGuard } from '@common/guards/role.guard';
+import { Roles, USER_ROLES } from '@common/decorators/roles.decorator';
 import { Server, Socket } from 'socket.io';
 import * as Y from 'yjs';
 import { RoomsService } from '@modules/rooms/rooms.service';
+import { getCorsOrigins } from '../common/utils/cors-origins.util';
 import { WsJwtGuard } from './guards/ws-jwt.guard';
 
 interface AuthenticatedSocket extends Socket {
@@ -24,11 +27,12 @@ export const MAX_UPDATE_BYTES = 256 * 1024;
 
 @WebSocketGateway({
   cors: {
-    origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+    origin: getCorsOrigins(),
     credentials: true,
   },
 })
-@UseGuards(WsJwtGuard)
+@UseGuards(WsJwtGuard, RoleGuard)
+@Roles(...USER_ROLES)
 export class CodeGateway {
   @WebSocketServer()
   server: Server;
@@ -42,8 +46,8 @@ export class CodeGateway {
     @ConnectedSocket() client: AuthenticatedSocket,
     @MessageBody() data: { roomId: string },
   ) {
-    if (!(await this.isParticipant(data?.roomId, client.userId))) {
-      return { error: 'Not a participant' };
+    if (!(await this.isCodeToolEnabled(data?.roomId, client.userId))) {
+      return { error: 'Code editor is not available in this room' };
     }
 
     if (typeof client.join === 'function') await client.join(data.roomId);
@@ -60,8 +64,8 @@ export class CodeGateway {
     @ConnectedSocket() client: AuthenticatedSocket,
     @MessageBody() data: CodeUpdatePayload,
   ) {
-    if (!(await this.isParticipant(data?.roomId, client.userId))) {
-      return { error: 'Not a participant' };
+    if (!(await this.isCodeToolEnabled(data?.roomId, client.userId))) {
+      return { error: 'Code editor is not available in this room' };
     }
     if (typeof data.update !== 'string' || data.update.length > MAX_UPDATE_BYTES * 2) {
       return { error: 'Invalid code update' };
@@ -84,8 +88,8 @@ export class CodeGateway {
     return { success: true };
   }
 
-  private async isParticipant(roomId: string | undefined, userId: string) {
-    return Boolean(roomId && (await this.roomsService.isParticipant(roomId, userId)));
+  private async isCodeToolEnabled(roomId: string | undefined, userId: string) {
+    return Boolean(roomId && (await this.roomsService.isRoomToolEnabled(roomId, userId, 'code')));
   }
 
   private getRoomDocument(roomId: string) {

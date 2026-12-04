@@ -5,14 +5,18 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Inject } from '@nestjs/common';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import { DATABASE_CONNECTION, type Database } from '@database/database.module';
+import { CoursesService } from '@modules/courses/courses.service';
 import * as schema from '@database/schemas';
 import type { AddProjectItemDto, CreateProjectDto } from './dto/projects.dto';
 
 @Injectable()
 export class ProjectsService {
-  constructor(@Inject(DATABASE_CONNECTION) private readonly db: Database) {}
+  constructor(
+    @Inject(DATABASE_CONNECTION) private readonly db: Database,
+    private readonly coursesService: CoursesService,
+  ) {}
 
   async listMine(userId: string) {
     return this.db.query.projects.findMany({
@@ -21,7 +25,10 @@ export class ProjectsService {
     });
   }
 
-  async listCourseReferences() {
+  async listCourseReferences(userId: string) {
+    const accessibleCourses = await this.coursesService.listCourses(userId);
+    if (!accessibleCourses.length) return [];
+
     const rows = await this.db
       .select({
         courseId: schema.courses.id,
@@ -31,6 +38,12 @@ export class ProjectsService {
       })
       .from(schema.courses)
       .leftJoin(schema.lessons, eq(schema.lessons.courseId, schema.courses.id))
+      .where(
+        inArray(
+          schema.courses.id,
+          accessibleCourses.map(({ id }) => id),
+        ),
+      )
       .orderBy(schema.courses.title, schema.lessons.order);
 
     const references = new Map<
@@ -90,9 +103,17 @@ export class ProjectsService {
       throw new NotFoundException('Project not found');
     }
 
+    const accessibleItems: typeof project.items = [];
+    for (const item of project.items) {
+      if (item.courseId && !(await this.coursesService.hasCourseAccess(userId, item.courseId))) {
+        continue;
+      }
+      accessibleItems.push(item);
+    }
+
     return {
       ...project,
-      items: project.items.map(({ file, message, room, ...item }) => ({
+      items: accessibleItems.map(({ file, message, room, ...item }) => ({
         ...item,
         file: file
           ? {
@@ -161,10 +182,7 @@ export class ProjectsService {
       references.roomId = message.roomId;
     } else if (dto.type === 'course') {
       if (!dto.courseId) throw new BadRequestException('A courseId is required');
-      const course = await this.db.query.courses.findFirst({
-        where: eq(schema.courses.id, dto.courseId),
-      });
-      if (!course) throw new NotFoundException('Course not found');
+      const course = await this.coursesService.getCourse(userId, dto.courseId);
       if (dto.lessonId) {
         const lesson = await this.db.query.lessons.findFirst({
           where: and(

@@ -1,10 +1,12 @@
 import { Plus } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   onClick: () => void;
 }
 
 export function AddMaterialTile({ onClick }: Props) {
+  const { t } = useTranslation();
   return (
     <button
       type="button"
@@ -14,8 +16,8 @@ export function AddMaterialTile({ onClick }: Props) {
       <span className="bg-accent text-accent-foreground grid size-11 place-items-center rounded-xl">
         <Plus className="size-5" />
       </span>
-      <span className="font-semibold">Add material</span>
-      <span className="text-muted-foreground text-sm">Note, file, or course</span>
+      <span className="font-semibold">{t('projectsPage.addMaterial')}</span>
+      <span className="text-muted-foreground text-sm">{t('projectsPage.materialKinds')}</span>
     </button>
   );
 }

@@ -13,13 +13,16 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RoleGuard } from '@common/guards/role.guard';
+import { Roles, USER_ROLES } from '@common/decorators/roles.decorator';
 import type { AuthenticatedRequest } from '@common/types/authenticated-request';
 import { AddProjectItemDto, CreateProjectDto } from './dto/projects.dto';
 import { ProjectsService } from './projects.service';
 
 @ApiTags('projects')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RoleGuard)
+@Roles(...USER_ROLES)
 @Controller('projects')
 export class ProjectsController {
   constructor(private readonly projectsService: ProjectsService) {}
@@ -38,8 +41,8 @@ export class ProjectsController {
 
   @Get('resources/courses')
   @ApiOperation({ summary: 'List course references available to projects' })
-  listCourseReferences() {
-    return this.projectsService.listCourseReferences();
+  listCourseReferences(@Request() req: AuthenticatedRequest) {
+    return this.projectsService.listCourseReferences(req.user.userId);
   }
 
   @Get(':projectId')

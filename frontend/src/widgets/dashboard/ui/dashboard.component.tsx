@@ -1,5 +1,6 @@
 import { ArrowRight, BookOpen, DoorOpen, UserRound } from 'lucide-react';
 import { Link } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { useCurrentUserQuery } from '@units/auth';
 import { useMyRoomsQuery } from '@units/rooms';
 import { Card, CardContent } from '@shared/ui';
@@ -7,28 +8,29 @@ import { Card, CardContent } from '@shared/ui';
 const shortcuts = [
   {
     to: '/rooms',
-    title: 'Study rooms',
-    description: 'Meet your learning group and study together.',
+    titleKey: 'dashboard.roomsTitle',
+    descriptionKey: 'dashboard.roomsDescription',
     icon: DoorOpen,
-    action: 'Explore rooms',
+    actionKey: 'dashboard.roomsAction',
   },
   {
     to: '/courses',
-    title: 'Courses',
-    description: 'Find a topic you would like to explore next.',
+    titleKey: 'dashboard.coursesTitle',
+    descriptionKey: 'dashboard.coursesDescription',
     icon: BookOpen,
-    action: 'Browse courses',
+    actionKey: 'dashboard.coursesAction',
   },
   {
     to: '/profile',
-    title: 'Your profile',
-    description: 'Keep your personal details up to date.',
+    titleKey: 'dashboard.profileTitle',
+    descriptionKey: 'dashboard.profileDescription',
     icon: UserRound,
-    action: 'View profile',
+    actionKey: 'dashboard.profileAction',
   },
 ];
 
 export function Dashboard() {
+  const { t } = useTranslation();
   const { data: account, isLoading } = useCurrentUserQuery();
   const { data: rooms } = useMyRoomsQuery();
 
@@ -38,18 +40,20 @@ export function Dashboard() {
   return (
     <div className="space-y-8 sm:space-y-10">
       <section className="bg-primary text-primary-foreground shadow-primary/10 overflow-hidden rounded-3xl px-6 py-8 shadow-lg sm:px-10 sm:py-10">
-        <p className="text-primary-foreground/75 text-sm font-medium">Your learning space</p>
+        <p className="text-primary-foreground/75 text-sm font-medium">
+          {t('dashboard.learningSpace')}
+        </p>
         <h1 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
-          {isLoading ? 'Welcome back' : `Welcome back, ${displayName}`}
+          {isLoading ? t('dashboard.welcomeBack') : t('dashboard.welcome', { name: displayName })}
         </h1>
         <p className="text-primary-foreground/75 mt-3 max-w-xl text-sm leading-6 sm:text-base">
-          Make progress at your own pace, or bring your ideas to a room and learn together.
+          {t('dashboard.intro')}
         </p>
         <Link
           to="/rooms"
           className="bg-primary-foreground text-primary mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-opacity hover:opacity-90"
         >
-          Find a study room
+          {t('dashboard.findRoom')}
           <ArrowRight className="size-4" />
         </Link>
       </section>
@@ -57,18 +61,18 @@ export function Dashboard() {
       <section aria-labelledby="overview-heading">
         <div className="mb-4 flex items-end justify-between gap-4">
           <div>
-            <p className="text-primary text-sm font-medium">Your overview</p>
+            <p className="text-primary text-sm font-medium">{t('dashboard.overview')}</p>
             <h2 id="overview-heading" className="mt-1 text-xl font-semibold tracking-tight">
-              A good place to start
+              {t('dashboard.start')}
             </h2>
           </div>
           <span className="text-muted-foreground text-sm">
-            {rooms?.length ?? 0} study {(rooms?.length ?? 0) === 1 ? 'room' : 'rooms'}
+            {t('dashboard.roomCount', { count: rooms?.length ?? 0 })}
           </span>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {shortcuts.map(({ to, title, description, icon: Icon, action }) => (
+          {shortcuts.map(({ to, titleKey, descriptionKey, icon: Icon, actionKey }) => (
             <Link
               key={to}
               to={to}
@@ -79,12 +83,12 @@ export function Dashboard() {
                   <span className="bg-accent text-accent-foreground grid size-11 place-items-center rounded-xl">
                     <Icon className="size-5" />
                   </span>
-                  <h3 className="mt-5 font-semibold">{title}</h3>
+                  <h3 className="mt-5 font-semibold">{t(titleKey)}</h3>
                   <p className="text-muted-foreground mt-2 flex-1 text-sm leading-6">
-                    {description}
+                    {t(descriptionKey)}
                   </p>
                   <span className="text-primary mt-5 inline-flex items-center gap-2 text-sm font-semibold">
-                    {action}
+                    {t(actionKey)}
                     <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
                   </span>
                 </CardContent>

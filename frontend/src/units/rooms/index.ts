@@ -7,6 +7,7 @@ export {
   useJoinRoomMutation,
   useLeaveRoomMutation,
   useRejectRoomInviteMutation,
+  useUpdateRoomMutation,
 } from './service/mutation/room.mutation';
 export {
   roomQueryKeys,

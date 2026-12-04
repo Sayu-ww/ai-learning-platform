@@ -21,7 +21,7 @@ export function FileRows({ files, deletingId, onDelete }: Props) {
   }
 
   return (
-    <div className="space-y-3">
+    <div className="max-h-72 space-y-3 overflow-y-auto pr-2">
       {files.map((file) => (
         <Card key={file.id} className="rounded-2xl">
           <CardContent className="flex items-center justify-between gap-4 p-4">

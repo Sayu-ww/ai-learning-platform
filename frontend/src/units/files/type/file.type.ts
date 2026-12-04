@@ -4,6 +4,7 @@ export interface StoredFile {
   mimeType: string;
   size: number;
   uploadedBy: string;
+  branchId?: string | null;
   createdAt: string;
 }
 

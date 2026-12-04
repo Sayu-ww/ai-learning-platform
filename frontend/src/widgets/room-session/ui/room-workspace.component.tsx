@@ -1,14 +1,13 @@
 import { lazy, Suspense } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@shared/ui';
-import { AIChat } from '@units/ai-chat';
-import { RoomChat } from '@units/room-chat';
-import { VideoQueue } from '@units/video-sync';
 import type { RoomParticipantDetails } from '@units/rooms';
 import type { RoomVideoResponse } from '@units/video-sync';
-import { VoiceChat } from '@units/voice-chat';
-import { ParticipantsPanel } from './participants-panel.component';
 import type { RoomPanel, RoomStage } from './room-tools-navigation.component';
 import { RoomVideoStage } from './room-video-stage.component';
+import type { RoomToolId } from '@units/room-tools';
+import { RoomWorkspacePanels } from './room-workspace-panels.component';
+import { RoomChatStage } from './room-chat-stage.component';
 
 const Whiteboard = lazy(() =>
   import('@units/whiteboard').then(({ Whiteboard: WhiteboardEditor }) => ({
@@ -22,6 +21,7 @@ const RoomCodeEditor = lazy(() =>
 interface Props {
   roomId: string;
   roomName: string;
+  branchId: string | null;
   video: RoomVideoResponse | null;
   sharedCode: string;
   onSharedCodeChange: (code: string) => void;
@@ -31,6 +31,7 @@ interface Props {
   isAdmin: boolean;
   onAddVideo: () => void;
   stage: RoomStage;
+  enabledTools: RoomToolId[];
   activePanel: RoomPanel | null;
   openedStages: Set<RoomStage>;
   openedPanels: Set<RoomPanel>;
@@ -40,6 +41,7 @@ interface Props {
 export function RoomWorkspace({
   roomId,
   roomName,
+  branchId,
   video,
   sharedCode,
   onSharedCodeChange,
@@ -49,20 +51,22 @@ export function RoomWorkspace({
   isAdmin,
   onAddVideo,
   stage,
+  enabledTools,
   activePanel,
   openedStages,
   openedPanels,
   onOpenVideoQueue,
 }: Props) {
-
+  const { t } = useTranslation();
   return (
     <div className="flex flex-col items-start gap-4 lg:flex-row">
-      <section className="w-full min-w-0 flex-1 space-y-4" aria-label="Room workspace">
-        {stage === 'video' && (
+      <section className="w-full min-w-0 flex-1 space-y-4" aria-label={t('roomSession.workspace')}>
+        {stage === 'video' && enabledTools.includes('video') && (
           <RoomVideoStage
             roomId={roomId}
             video={video}
             isAdmin={isAdmin}
+            queueEnabled={enabledTools.includes('queue')}
             onAddVideo={onAddVideo}
             onOpenQueue={onOpenVideoQueue}
           />
@@ -71,13 +75,13 @@ export function RoomWorkspace({
           <div hidden={stage !== 'whiteboard'}>
             <Card className="overflow-hidden rounded-2xl">
               <CardHeader>
-                <CardTitle className="text-base">Collaborative Whiteboard</CardTitle>
+                <CardTitle className="text-base">{t('roomSession.whiteboard')}</CardTitle>
               </CardHeader>
               <CardContent className="p-3 sm:p-5">
                 <Suspense
                   fallback={
                     <div className="text-muted-foreground grid h-48 place-items-center text-sm">
-                      Loading whiteboard...
+                      {t('roomSession.loadingWhiteboard')}
                     </div>
                   }
                 >
@@ -92,7 +96,7 @@ export function RoomWorkspace({
             <Suspense
               fallback={
                 <div className="text-muted-foreground grid h-48 place-items-center text-sm">
-                  Loading code editor...
+                  {t('roomSession.loadingCodeEditor')}
                 </div>
               }
             >
@@ -106,12 +110,11 @@ export function RoomWorkspace({
           </div>
         )}
         {openedStages.has('chats') && (
-          <div hidden={stage !== 'chats'} className="grid gap-4 md:grid-cols-2">
-            <RoomChat roomId={roomId} />
-            <AIChat
-              key={roomId}
+          <div hidden={stage !== 'chats'}>
+            <RoomChatStage
               roomId={roomId}
               roomName={roomName}
+              branchId={branchId}
               video={video}
               sharedCode={sharedCode}
               isCodeReady={isCodeReady}
@@ -119,27 +122,14 @@ export function RoomWorkspace({
           </div>
         )}
       </section>
-      <aside className={activePanel ? 'w-full space-y-4 lg:w-80 lg:shrink-0' : 'hidden'}>
-        <div className="space-y-4">
-          <div hidden={activePanel !== 'voice'}>
-            <VoiceChat roomId={roomId} />
-          </div>
-          {openedPanels.has('participants') && (
-            <div hidden={activePanel !== 'participants'}>
-              <ParticipantsPanel participants={participants} />
-            </div>
-          )}
-          {openedPanels.has('queue') && (
-            <div hidden={activePanel !== 'queue'}>
-              <VideoQueue
-                roomId={roomId}
-                currentVideoId={video?.videoId ?? null}
-                isAdmin={isAdmin}
-              />
-            </div>
-          )}
-        </div>
-      </aside>
+      <RoomWorkspacePanels
+        roomId={roomId}
+        videoId={video?.videoId ?? null}
+        participants={participants}
+        isAdmin={isAdmin}
+        activePanel={activePanel}
+        openedPanels={openedPanels}
+      />
     </div>
   );
 }

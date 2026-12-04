@@ -1,5 +1,6 @@
 import { useFilesQuery } from '@units/files';
 import { useProjectCoursesQuery } from '@units/projects';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/ui';
 
 interface Props {
   mode: 'file' | 'course';
@@ -29,19 +30,22 @@ export function ProjectReferencePicker({
   if (mode === 'file') {
     return (
       <>
-        <select
-          aria-label="Choose a file"
-          value={fileId}
-          onChange={(event) => onFileChange(event.target.value)}
-          className="bg-background h-10 w-full rounded-lg border px-3 text-sm"
+        <Select
+          value={fileId || 'unselected'}
+          onValueChange={(value) => onFileChange(value === 'unselected' ? '' : value)}
         >
-          <option value="">Choose from My Files</option>
-          {files.map((file) => (
-            <option key={file.id} value={file.id}>
-              {file.filename}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger aria-label="Choose a file">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="unselected">Choose a file</SelectItem>
+            {files.map((file) => (
+              <SelectItem key={file.id} value={file.id}>
+                {file.filename}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         {filesQuery.isError && (
           <p role="alert" className="text-destructive text-xs">
             Could not load your files.
@@ -54,33 +58,39 @@ export function ProjectReferencePicker({
   return (
     <>
       <div className="grid gap-3 sm:grid-cols-2">
-        <select
-          aria-label="Choose a course"
-          value={courseId}
-          onChange={(event) => onCourseChange(event.target.value)}
-          className="bg-background h-10 rounded-lg border px-3 text-sm"
+        <Select
+          value={courseId || 'unselected'}
+          onValueChange={(value) => onCourseChange(value === 'unselected' ? '' : value)}
         >
-          <option value="">Choose a course</option>
-          {courses.map((course) => (
-            <option key={course.id} value={course.id}>
-              {course.title}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="Choose a lesson"
-          value={lessonId}
-          onChange={(event) => onLessonChange(event.target.value)}
+          <SelectTrigger aria-label="Choose a course">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="unselected">Choose a course</SelectItem>
+            {courses.map((course) => (
+              <SelectItem key={course.id} value={course.id}>
+                {course.title}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select
+          value={lessonId || 'unselected'}
+          onValueChange={(value) => onLessonChange(value === 'unselected' ? '' : value)}
           disabled={!selectedCourse?.lessons.length}
-          className="bg-background h-10 rounded-lg border px-3 text-sm disabled:opacity-50"
         >
-          <option value="">Whole course</option>
-          {selectedCourse?.lessons.map((lesson) => (
-            <option key={lesson.id} value={lesson.id}>
-              {lesson.title}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger aria-label="Choose a lesson">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="unselected">Whole course</SelectItem>
+            {selectedCourse?.lessons.map((lesson) => (
+              <SelectItem key={lesson.id} value={lesson.id}>
+                {lesson.title}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
       {coursesQuery.isError && (
         <p role="alert" className="text-destructive text-xs">

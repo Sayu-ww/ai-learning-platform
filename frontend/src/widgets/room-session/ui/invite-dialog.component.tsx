@@ -1,4 +1,5 @@
 import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, Input } from '@shared/ui';
+import { useTranslation } from 'react-i18next';
 import type { UserSearchResult } from '@units/users';
 
 interface Props {
@@ -28,30 +29,31 @@ export function InviteDialog({
   onSearchChange,
   onInvite,
 }: Props) {
+  const { t } = useTranslation();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
-        <DialogTitle className="text-xl font-semibold">Invite someone</DialogTitle>
-        <DialogDescription>Search by email and send an invitation to this room.</DialogDescription>
+        <DialogTitle className="text-xl font-semibold">{t('roomSession.inviteTitle')}</DialogTitle>
+        <DialogDescription>{t('roomSession.inviteDescription')}</DialogDescription>
         <div className="space-y-4">
           <Input
             type="search"
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
-            placeholder="Search by email"
-            aria-label="Search users by email"
+            placeholder={t('roomSession.searchByEmail')}
+            aria-label={t('roomSession.searchUsers')}
           />
           {search.trim().length < 3 && (
-            <p className="text-muted-foreground text-sm">Enter at least 3 characters.</p>
+            <p className="text-muted-foreground text-sm">{t('roomSession.minimumSearchLength')}</p>
           )}
-          {isSearching && <p className="text-muted-foreground text-sm">Searching users...</p>}
+          {isSearching && <p className="text-muted-foreground text-sm">{t('roomSession.searchingUsers')}</p>}
           {hasSearchError && (
             <p role="alert" className="text-destructive text-sm">
-              Could not search users. Please try again.
+              {t('roomSession.searchUsersError')}
             </p>
           )}
           {search.trim().length >= 3 && !isSearching && !hasSearchError && (
-            <div className="max-h-60 space-y-2 overflow-y-auto">
+            <div className="max-h-52 space-y-2 overflow-y-auto pr-2">
               {candidates.length ? (
                 candidates.map((candidate) => (
                   <div
@@ -70,19 +72,19 @@ export function InviteDialog({
                       disabled={isInviting}
                       onClick={() => onInvite(candidate.id)}
                     >
-                      Invite
+                      {t('roomSession.inviteButton')}
                     </Button>
                   </div>
                 ))
               ) : (
-                <p className="text-muted-foreground text-sm">No eligible users found.</p>
+                <p className="text-muted-foreground text-sm">{t('roomSession.noEligibleUsers')}</p>
               )}
             </div>
           )}
           {status && <p className="text-sm text-green-600">{status}</p>}
           {hasInviteError && (
             <p role="alert" className="text-destructive text-sm">
-              Could not invite this user. They may already be a member or have a pending invite.
+              {t('roomSession.inviteError')}
             </p>
           )}
         </div>

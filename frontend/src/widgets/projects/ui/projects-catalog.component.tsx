@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { FolderPlus, Search } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Input } from '@shared/ui';
 import { useProjectsQuery } from '@units/projects';
 import { filterProjects } from '../lib/filter-projects.util';
@@ -8,6 +9,7 @@ import { ProjectCard } from './project-card.component';
 import { ProjectsCatalogHeader } from './projects-catalog-header.component';
 
 export function ProjectsCatalog() {
+  const { t } = useTranslation();
   const projectsQuery = useProjectsQuery();
   const [search, setSearch] = useState('');
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -19,28 +21,28 @@ export function ProjectsCatalog() {
 
       <div className="relative max-w-xl">
         <label htmlFor="project-search" className="sr-only">
-          Search projects
+          {t('projectsPage.searchLabel')}
         </label>
         <Search className="text-muted-foreground pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2" />
         <Input
           id="project-search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search projects..."
+          placeholder={t('projectsPage.searchPlaceholder')}
           className="pl-10"
         />
       </div>
 
       {projectsQuery.isError && (
         <p role="alert" className="text-destructive text-sm">
-          Could not load projects.
+          {t('projectsPage.loadError')}
         </p>
       )}
       {projectsQuery.isLoading && (
-        <p className="text-muted-foreground text-sm">Loading projects...</p>
+        <p className="text-muted-foreground text-sm">{t('projectsPage.loading')}</p>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid max-h-[42rem] gap-4 overflow-y-auto pr-2 sm:grid-cols-2 lg:grid-cols-4">
         <button
           type="button"
           onClick={() => setIsCreateOpen(true)}
@@ -49,8 +51,8 @@ export function ProjectsCatalog() {
           <span className="bg-accent text-accent-foreground grid size-11 place-items-center rounded-xl">
             <FolderPlus className="size-5" />
           </span>
-          <span className="font-semibold">Create a project</span>
-          <span className="text-muted-foreground text-sm">Start a new workspace</span>
+          <span className="font-semibold">{t('projectsPage.createTitle')}</span>
+          <span className="text-muted-foreground text-sm">{t('projectsPage.createTileDescription')}</span>
         </button>
         {projects.map((project) => (
           <ProjectCard key={project.id} project={project} />
@@ -58,13 +60,13 @@ export function ProjectsCatalog() {
       </div>
 
       {!projectsQuery.isLoading && !projectsQuery.isError && !projectsQuery.data?.length && (
-        <p className="text-muted-foreground text-sm">No projects yet. Create one to get started.</p>
+        <p className="text-muted-foreground text-sm">{t('projectsPage.empty')}</p>
       )}
       {!projectsQuery.isLoading &&
         !projectsQuery.isError &&
         Boolean(projectsQuery.data?.length) &&
         !projects.length && (
-          <p className="text-muted-foreground text-sm">No projects match your search.</p>
+          <p className="text-muted-foreground text-sm">{t('projectsPage.noResults')}</p>
         )}
 
       <CreateProjectDialog open={isCreateOpen} onOpenChange={setIsCreateOpen} />

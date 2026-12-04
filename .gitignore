@@ -11,6 +11,7 @@
 # Build output and test artifacts
 **/dist/
 **/build/
+release/
 **/coverage/
 **/.nyc_output/
 **/.vite/

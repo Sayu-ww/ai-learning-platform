@@ -10,6 +10,9 @@ import { GatewaysModule } from './gateways/gateways.module';
 import { FriendsModule } from './modules/friends/friends.module';
 import { FilesModule } from './modules/files/files.module';
 import { ProjectsModule } from './modules/projects/projects.module';
+import { OrganizationsModule } from './modules/organizations/organizations.module';
+import { CoursesModule } from './modules/courses/courses.module';
+import { AIModule } from './modules/ai/ai.module';
 
 @Module({
   imports: [
@@ -31,6 +34,9 @@ import { ProjectsModule } from './modules/projects/projects.module';
     FriendsModule,
     FilesModule,
     ProjectsModule,
+    OrganizationsModule,
+    CoursesModule,
+    AIModule,
     GatewaysModule,
   ],
 })

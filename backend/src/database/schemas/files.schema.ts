@@ -1,6 +1,8 @@
 import { pgTable, uuid, varchar, bigint, timestamp } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import { users } from './users.schema';
+import { organizationBranches } from './organizations.schema';
+import { courseTopics } from './courses.schema';
 
 export const files = pgTable('files', {
   id: uuid('id')
@@ -10,6 +12,12 @@ export const files = pgTable('files', {
   mimeType: varchar('mime_type', { length: 100 }).notNull(),
   size: bigint('size', { mode: 'number' }).notNull(),
   storagePath: varchar('storage_path', { length: 500 }).notNull(),
+  branchId: uuid('branch_id').references(() => organizationBranches.id, {
+    onDelete: 'cascade',
+  }),
+  courseTopicId: uuid('course_topic_id').references(() => courseTopics.id, {
+    onDelete: 'restrict',
+  }),
   uploadedBy: uuid('uploaded_by')
     .notNull()
     .references(() => users.id, { onDelete: 'cascade' }),

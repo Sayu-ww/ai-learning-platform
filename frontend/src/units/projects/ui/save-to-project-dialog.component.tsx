@@ -6,6 +6,11 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from '@shared/ui';
 import {
   useCreateProjectMutation,
@@ -66,18 +71,18 @@ export function SaveToProjectDialog({ open, item, onOpenChange }: Props) {
           </p>
         )}
         {!projectsQuery.isLoading && projects.length > 0 && (
-          <select
-            aria-label="Choose project"
-            value={projectId}
-            onChange={(event) => setSelectedId(event.target.value)}
-            className="bg-background h-11 w-full rounded-xl border px-3 text-sm"
-          >
-            {projects.map((project) => (
-              <option key={project.id} value={project.id}>
-                {project.name}
-              </option>
-            ))}
-          </select>
+          <Select value={projectId} onValueChange={setSelectedId}>
+            <SelectTrigger aria-label="Choose project" className="h-11 rounded-xl">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {projects.map((project) => (
+                <SelectItem key={project.id} value={project.id}>
+                  {project.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         )}
         {!projectsQuery.isLoading && !projectsQuery.isError && !projects.length && (
           <div className="space-y-3">

@@ -7,8 +7,11 @@ import {
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { UseGuards } from '@nestjs/common';
+import { RoleGuard } from '@common/guards/role.guard';
+import { Roles, USER_ROLES } from '@common/decorators/roles.decorator';
 import { WsJwtGuard } from './guards/ws-jwt.guard';
 import { RoomsService } from '@modules/rooms/rooms.service';
+import { getCorsOrigins } from '../common/utils/cors-origins.util';
 
 interface AuthenticatedSocket extends Socket {
   userId: string;
@@ -39,11 +42,12 @@ interface BoardScene {
 
 @WebSocketGateway({
   cors: {
-    origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+    origin: getCorsOrigins(),
     credentials: true,
   },
 })
-@UseGuards(WsJwtGuard)
+@UseGuards(WsJwtGuard, RoleGuard)
+@Roles(...USER_ROLES)
 export class BoardGateway {
   @WebSocketServer()
   server: Server;
@@ -58,8 +62,11 @@ export class BoardGateway {
     @MessageBody() data: { roomId: string },
   ) {
     const { roomId } = data;
-    if (!roomId || !(await this.roomsService.isParticipant(roomId, client.userId))) {
-      return { error: 'Not a participant' };
+    if (
+      !roomId ||
+      !(await this.roomsService.isRoomToolEnabled(roomId, client.userId, 'whiteboard'))
+    ) {
+      return { error: 'Whiteboard is not available in this room' };
     }
 
     const scene = this.roomScenes.get(roomId);
@@ -78,10 +85,18 @@ export class BoardGateway {
     @MessageBody() data: { roomId: string; elements: unknown[]; files: Record<string, unknown> },
   ) {
     const { roomId, elements, files } = data;
-    if (!roomId || !(await this.roomsService.isParticipant(roomId, client.userId))) {
-      return { error: 'Not a participant' };
+    if (
+      !roomId ||
+      !(await this.roomsService.isRoomToolEnabled(roomId, client.userId, 'whiteboard'))
+    ) {
+      return { error: 'Whiteboard is not available in this room' };
     }
-    if (!Array.isArray(elements) || elements.length > 10_000 || !files || typeof files !== 'object') {
+    if (
+      !Array.isArray(elements) ||
+      elements.length > 10_000 ||
+      !files ||
+      typeof files !== 'object'
+    ) {
       return { error: 'Invalid board scene' };
     }
 
@@ -103,9 +118,9 @@ export class BoardGateway {
     const { roomId, action } = data;
     const userId = client.userId;
 
-    const isParticipant = await this.roomsService.isParticipant(roomId, userId);
-    if (!isParticipant) {
-      return { error: 'Not a participant' };
+    const enabled = await this.roomsService.isRoomToolEnabled(roomId, userId, 'whiteboard');
+    if (!enabled) {
+      return { error: 'Whiteboard is not available in this room' };
     }
 
     // Broadcast to all OTHER clients in the room (excluding sender)
@@ -122,9 +137,9 @@ export class BoardGateway {
     const { roomId } = data;
     const userId = client.userId;
 
-    const isParticipant = await this.roomsService.isParticipant(roomId, userId);
-    if (!isParticipant) {
-      return { error: 'Not a participant' };
+    const enabled = await this.roomsService.isRoomToolEnabled(roomId, userId, 'whiteboard');
+    if (!enabled) {
+      return { error: 'Whiteboard is not available in this room' };
     }
 
     // Broadcast to all OTHER clients in the room (excluding sender)
@@ -141,9 +156,9 @@ export class BoardGateway {
     const { roomId, x, y } = data;
     const userId = client.userId;
 
-    const isParticipant = await this.roomsService.isParticipant(roomId, userId);
-    if (!isParticipant) {
-      return { error: 'Not a participant' };
+    const enabled = await this.roomsService.isRoomToolEnabled(roomId, userId, 'whiteboard');
+    if (!enabled) {
+      return { error: 'Whiteboard is not available in this room' };
     }
 
     // Broadcast cursor position to all OTHER clients

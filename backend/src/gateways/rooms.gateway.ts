@@ -9,18 +9,22 @@ import {
 } from '@nestjs/websockets';
 import { Server } from 'socket.io';
 import { UseGuards } from '@nestjs/common';
+import { RoleGuard } from '@common/guards/role.guard';
+import { Roles, USER_ROLES } from '@common/decorators/roles.decorator';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { WsJwtGuard, type AuthenticatedSocket } from './guards/ws-jwt.guard';
 import { RoomsService } from '@modules/rooms/rooms.service';
+import { getCorsOrigins } from '../common/utils/cors-origins.util';
 
 @WebSocketGateway({
   cors: {
-    origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+    origin: getCorsOrigins(),
     credentials: true,
   },
 })
-@UseGuards(WsJwtGuard)
+@UseGuards(WsJwtGuard, RoleGuard)
+@Roles(...USER_ROLES)
 export class RoomsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer()
   server: Server;
@@ -113,7 +117,7 @@ export class RoomsGateway implements OnGatewayConnection, OnGatewayDisconnect {
       await client.join(roomId);
       console.log(`User ${userId} joined room ${roomId} via socket`);
 
-      const participants = await this.roomsService.getParticipants(roomId);
+      const participants = await this.roomsService.getParticipants(roomId, userId);
 
       client.to(roomId).emit('room:user-joined', {
         userId,

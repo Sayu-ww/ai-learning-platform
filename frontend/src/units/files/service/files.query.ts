@@ -2,11 +2,39 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { filesApi } from '../api/files.api';
 
 export const filesQueryKey = ['files', 'mine'] as const;
+export const organizationFilesQueryKey = (branchId: string) =>
+  ['files', 'organization', branchId] as const;
 
 export function useFilesQuery() {
   return useQuery({
     queryKey: filesQueryKey,
     queryFn: filesApi.listMine,
+  });
+}
+
+export function useOrganizationFilesQuery(branchId: string | undefined) {
+  return useQuery({
+    queryKey: organizationFilesQueryKey(branchId ?? ''),
+    queryFn: () => filesApi.listOrganization(branchId ?? ''),
+    enabled: Boolean(branchId),
+  });
+}
+
+export function useUploadOrganizationFileMutation(branchId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (file: File) => filesApi.uploadOrganization(branchId, file),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: organizationFilesQueryKey(branchId) }),
+  });
+}
+
+export function useDeleteOrganizationFileMutation(branchId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (fileId: string) => filesApi.deleteOrganization(branchId, fileId),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: organizationFilesQueryKey(branchId) }),
   });
 }
 

@@ -1,78 +1,93 @@
-import { Code2, ListVideo, MessageCircle, Mic, Pencil, Users, Video } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Wrench } from 'lucide-react';
 import { Button } from '@shared/ui';
-import { cn } from '@shared/lib';
+import type { RoomToolId } from '@units/room-tools';
+import {
+  getRoomToolGroups,
+  type RoomPanel,
+  type RoomStage,
+} from '../lib/room-tools-navigation.lib';
+import { RoomToolsMenu } from './room-tools-menu.component';
 
-export type RoomStage = 'video' | 'whiteboard' | 'code' | 'chats';
-export type RoomPanel = 'participants' | 'voice' | 'queue';
+export type { RoomPanel, RoomStage } from '../lib/room-tools-navigation.lib';
 
 interface Props {
   stage: RoomStage;
   activePanel: RoomPanel | null;
+  enabledTools: RoomToolId[];
   onStageChange: (stage: RoomStage) => void;
   onPanelToggle: (panel: RoomPanel) => void;
 }
 
-const stages: { id: RoomStage; label: string; Icon: LucideIcon }[] = [
-  { id: 'video', label: 'Video', Icon: Video },
-  { id: 'whiteboard', label: 'Whiteboard', Icon: Pencil },
-  { id: 'code', label: 'Code', Icon: Code2 },
-  { id: 'chats', label: 'Chats', Icon: MessageCircle },
-];
+export function RoomToolsNavigation({
+  stage,
+  activePanel,
+  enabledTools,
+  onStageChange,
+  onPanelToggle,
+}: Props) {
+  const [isOpen, setIsOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const firstItemRef = useRef<HTMLButtonElement>(null);
 
-const panels: { id: RoomPanel; label: string; Icon: LucideIcon }[] = [
-  { id: 'participants', label: 'People', Icon: Users },
-  { id: 'voice', label: 'Voice', Icon: Mic },
-  { id: 'queue', label: 'Video queue', Icon: ListVideo },
-];
+  const closeMenu = useCallback((returnFocus = false) => {
+    setIsOpen(false);
+    if (returnFocus) requestAnimationFrame(() => triggerRef.current?.focus());
+  }, []);
 
-export function RoomToolsNavigation({ stage, activePanel, onStageChange, onPanelToggle }: Props) {
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const frame = requestAnimationFrame(() => firstItemRef.current?.focus());
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!(event.target instanceof Node)) return;
+      if (!menuRef.current?.contains(event.target) && !triggerRef.current?.contains(event.target)) {
+        closeMenu();
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeMenu(true);
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [closeMenu, isOpen]);
+
+  const groups = getRoomToolGroups(stage, activePanel, onStageChange, onPanelToggle, enabledTools);
+
   return (
-    <nav aria-label="Room tools" className="bg-card inline-flex items-center gap-1 rounded-xl border p-1">
-      <section aria-label="Main workspace">
-        <div className="flex gap-1">
-          {stages.map(({ id, label, Icon }) => {
-            const isActive = stage === id;
-            return (
-              <Button
-                key={id}
-                type="button"
-                variant={isActive ? 'secondary' : 'ghost'}
-                size="sm"
-                aria-pressed={isActive}
-                aria-label={label}
-                title={label}
-                onClick={() => onStageChange(id)}
-                className={cn('size-8 p-0', isActive && 'ring-border ring-1')}
-              >
-                <Icon className="size-4" />
-              </Button>
-            );
-          })}
-        </div>
-      </section>
-      <section className="border-l pl-1" aria-label="Room panels">
-        <div className="flex gap-1">
-          {panels.map(({ id, label, Icon }) => {
-            const isActive = activePanel === id;
-            return (
-              <Button
-                key={id}
-                type="button"
-                variant={isActive ? 'secondary' : 'ghost'}
-                size="sm"
-                aria-pressed={isActive}
-                aria-label={label}
-                title={label}
-                onClick={() => onPanelToggle(id)}
-                className={cn('size-8 p-0', isActive && 'ring-border ring-1')}
-              >
-                <Icon className="size-4" />
-              </Button>
-            );
-          })}
-        </div>
-      </section>
+    <nav aria-label="Room tools" className="relative">
+      <Button
+        ref={triggerRef}
+        type="button"
+        variant="outline"
+        aria-expanded={isOpen}
+        aria-controls="room-tools-menu"
+        aria-label="Open room tools"
+        onClick={() => setIsOpen((open) => !open)}
+        className="gap-2 rounded-xl"
+      >
+        <Wrench className="size-4" />
+        Tools
+        {(stage !== 'video' || activePanel) && (
+          <span className="bg-primary size-2 rounded-full" aria-hidden="true" />
+        )}
+      </Button>
+
+      {isOpen && (
+        <RoomToolsMenu
+          groups={groups}
+          menuRef={menuRef}
+          firstItemRef={firstItemRef}
+          onClose={closeMenu}
+        />
+      )}
     </nav>
   );
 }

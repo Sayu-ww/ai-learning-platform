@@ -1,9 +1,18 @@
 import { Controller, Post, Body, UseGuards, Request, HttpCode, HttpStatus } from '@nestjs/common';
 import { AuthService } from './auth.service';
+import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { LocalAuthGuard } from './guards/local-auth.guard';
-import { RegisterDto, LoginDto, RefreshTokenDto } from './dto/auth.dto';
+import {
+  GuestEntryDto,
+  LinkGuestAccountDto,
+  RegisterDto,
+  LoginDto,
+  RefreshTokenDto,
+} from './dto/auth.dto';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import type { AuthenticatedRequest, LocalAuthRequest } from '@common/types/authenticated-request';
+import { RoleGuard } from '@common/guards/role.guard';
+import { Roles, USER_ROLES } from '@common/decorators/roles.decorator';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -22,7 +31,14 @@ export class AuthController {
     );
   }
 
-  @UseGuards(LocalAuthGuard)
+  @Post('guest-entry')
+  @ApiOperation({ summary: 'Start a guest session with an organization join code' })
+  async guestEntry(@Body() dto: GuestEntryDto) {
+    return this.authService.guestEntry(dto.code, dto.displayName);
+  }
+
+  @UseGuards(LocalAuthGuard, RoleGuard)
+  @Roles(...USER_ROLES)
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Login with email and password' })
@@ -48,5 +64,14 @@ export class AuthController {
   async logout(@Request() req: AuthenticatedRequest, @Body() refreshTokenDto: RefreshTokenDto) {
     await this.authService.logout(req.user?.userId, refreshTokenDto.refreshToken);
     return { message: 'Logout successful' };
+  }
+
+  @UseGuards(JwtAuthGuard, RoleGuard)
+  @Roles(...USER_ROLES)
+  @Post('link-guest')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Link the current guest identity to an account' })
+  async linkGuest(@Request() req: AuthenticatedRequest, @Body() dto: LinkGuestAccountDto) {
+    return this.authService.linkGuest(req.user.userId, dto.email, dto.password);
   }
 }

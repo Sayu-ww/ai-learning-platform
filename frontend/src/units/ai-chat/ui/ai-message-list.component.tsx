@@ -17,7 +17,7 @@ export function AIMessageList({ messages, isLoading, endRef, roomId }: Props) {
         <Bot className="text-muted-foreground mb-3 size-12" />
         <h3 className="text-sm font-medium">Start a conversation</h3>
         <p className="text-muted-foreground mt-1 text-xs">
-          Ask questions about the video, course material, or anything else
+          Ask a question, add study context, or attach a text file
         </p>
       </div>
     );
@@ -60,6 +60,12 @@ function MessageBubble({ message, roomId }: { message: AIMessage; roomId?: strin
       {message.attachments?.map((file) => (
         <FileAttachment key={file.id} file={file} roomId={roomId} compact />
       ))}
+      {!message.attachments?.length &&
+        message.attachmentNames?.map((name) => (
+          <p key={name} className="mt-1 text-xs opacity-80">
+            Attached: {name}
+          </p>
+        ))}
       <p className="mt-1 text-xs opacity-70">
         {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
       </p>

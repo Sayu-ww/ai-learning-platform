@@ -1,8 +1,9 @@
-import { ArrowLeft, LogOut, UserPlus, Users } from 'lucide-react';
+import { ArrowLeft, UserPlus, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@shared/ui';
-import type { Room } from '@units/rooms';
+import { useUpdateRoomMutation, type Room } from '@units/rooms';
+import { RoomActionsMenu } from './room-actions-menu.component';
 
 interface Props {
   room: Room;
@@ -29,6 +30,8 @@ export function RoomHeader({
   onLeave,
   roomToolsNavigation,
 }: Props) {
+  const updateRoom = useUpdateRoomMutation();
+
   return (
     <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
       <div className="min-w-0">
@@ -77,19 +80,31 @@ export function RoomHeader({
             Invite
           </Button>
         )}
+        {role === 'owner' && (
+          <label className="text-muted-foreground inline-flex min-h-10 items-center gap-2 rounded-xl border px-3 text-xs">
+            <input
+              type="checkbox"
+              checked={room.allowGuests ?? false}
+              disabled={updateRoom.isPending}
+              onChange={(event) =>
+                updateRoom.mutate({
+                  roomId: room.id,
+                  data: { allowGuests: event.target.checked },
+                })
+              }
+            />
+            Allow guests
+          </label>
+        )}
         {role !== 'owner' && (
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isLeaving}
-            onClick={onLeave}
-            className="rounded-xl"
-          >
-            <LogOut className="mr-2 size-4" />
-            {isLeaving ? 'Leaving...' : 'Leave room'}
-          </Button>
+          <RoomActionsMenu roomName={room.name} isLeaving={isLeaving} onLeave={onLeave} />
         )}
       </div>
+      {updateRoom.isError && (
+        <p role="alert" className="text-destructive text-xs">
+          Could not update guest access.
+        </p>
+      )}
     </header>
   );
 }

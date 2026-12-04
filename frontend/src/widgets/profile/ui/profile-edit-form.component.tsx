@@ -21,7 +21,6 @@ export function ProfileEditForm({ profile, email, onSuccess }: Props) {
         displayName: String(formData.get('displayName') ?? '').trim(),
         avatarUrl: String(formData.get('avatarUrl') ?? '').trim(),
         bio: String(formData.get('bio') ?? '').trim(),
-        language: formData.get('language') === 'ru' ? 'ru' : 'en',
       },
       { onSuccess },
     );
@@ -40,20 +39,14 @@ export function ProfileEditForm({ profile, email, onSuccess }: Props) {
           />
         </ProfileField>
         <ProfileField label="Email">
-          <Input value={email} readOnly aria-readonly="true" />
+          <Input
+            value={email || 'Guest session — link an account to add email'}
+            readOnly
+            aria-readonly="true"
+          />
         </ProfileField>
         <ProfileField label="Avatar URL">
           <Input name="avatarUrl" type="url" defaultValue={profile.avatarUrl ?? ''} />
-        </ProfileField>
-        <ProfileField label="Language">
-          <select
-            name="language"
-            defaultValue={profile.language}
-            className="border-input bg-background ring-offset-background focus-visible:ring-ring h-9 w-full rounded-md border px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
-          >
-            <option value="en">English</option>
-            <option value="ru">Русский</option>
-          </select>
         </ProfileField>
         <ProfileField label="About" className="sm:col-span-2">
           <Textarea name="bio" defaultValue={profile.bio ?? ''} maxLength={500} />

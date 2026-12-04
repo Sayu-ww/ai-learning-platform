@@ -5,18 +5,20 @@ import { CodeGateway } from './code.gateway';
 
 describe('CodeGateway', () => {
   it('rejects sync requests from non-participants', async () => {
-    const roomsService = { isParticipant: vi.fn().mockResolvedValue(false) };
+    const roomsService = { isRoomToolEnabled: vi.fn().mockResolvedValue(false) };
     const gateway = new CodeGateway(roomsService as unknown as RoomsService);
     const client = { userId: 'outsider', emit: vi.fn() };
 
-    await expect(gateway.handleSyncRequest(client as never, { roomId: 'room-1' })).resolves.toEqual({
-      error: 'Not a participant',
-    });
+    await expect(gateway.handleSyncRequest(client as never, { roomId: 'room-1' })).resolves.toEqual(
+      {
+        error: 'Code editor is not available in this room',
+      },
+    );
     expect(client.emit).not.toHaveBeenCalled();
   });
 
   it('relays updates and returns the merged document to later sync requests', async () => {
-    const roomsService = { isParticipant: vi.fn().mockResolvedValue(true) };
+    const roomsService = { isRoomToolEnabled: vi.fn().mockResolvedValue(true) };
     const gateway = new CodeGateway(roomsService as unknown as RoomsService);
     const roomBroadcast = { emit: vi.fn() };
     const client = {

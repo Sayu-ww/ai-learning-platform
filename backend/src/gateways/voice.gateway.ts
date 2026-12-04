@@ -7,8 +7,11 @@ import {
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { UseGuards } from '@nestjs/common';
+import { RoleGuard } from '@common/guards/role.guard';
+import { Roles, USER_ROLES } from '@common/decorators/roles.decorator';
 import { WsJwtGuard } from './guards/ws-jwt.guard';
 import { RoomsService } from '@modules/rooms/rooms.service';
+import { getCorsOrigins } from '../common/utils/cors-origins.util';
 
 interface AuthenticatedSocket extends Socket {
   userId: string;
@@ -17,11 +20,12 @@ interface AuthenticatedSocket extends Socket {
 
 @WebSocketGateway({
   cors: {
-    origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+    origin: getCorsOrigins(),
     credentials: true,
   },
 })
-@UseGuards(WsJwtGuard)
+@UseGuards(WsJwtGuard, RoleGuard)
+@Roles(...USER_ROLES)
 export class VoiceGateway {
   @WebSocketServer()
   server: Server;
@@ -36,9 +40,9 @@ export class VoiceGateway {
     const { roomId, userName } = data;
     const userId = client.userId;
 
-    const isParticipant = await this.roomsService.isParticipant(roomId, userId);
-    if (!isParticipant) {
-      return { error: 'Not a participant' };
+    const enabled = await this.roomsService.isRoomToolEnabled(roomId, userId, 'voice');
+    if (!enabled) {
+      return { error: 'Voice chat is not available in this room' };
     }
 
     // Join voice room
@@ -60,6 +64,10 @@ export class VoiceGateway {
     const userId = client.userId;
     const voiceRoomId = `voice:${roomId}`;
 
+    if (!(await this.roomsService.isRoomToolEnabled(roomId, userId, 'voice'))) {
+      return { error: 'Voice chat is not available in this room' };
+    }
+
     // Leave voice room
     client.leave(voiceRoomId);
 
@@ -77,9 +85,9 @@ export class VoiceGateway {
     const { roomId, to, offer } = data;
     const userId = client.userId;
 
-    const isParticipant = await this.roomsService.isParticipant(roomId, userId);
-    if (!isParticipant) {
-      return { error: 'Not a participant' };
+    const enabled = await this.roomsService.isRoomToolEnabled(roomId, userId, 'voice');
+    if (!enabled) {
+      return { error: 'Voice chat is not available in this room' };
     }
 
     // Forward offer to specific user
@@ -96,9 +104,9 @@ export class VoiceGateway {
     const { roomId, to, answer } = data;
     const userId = client.userId;
 
-    const isParticipant = await this.roomsService.isParticipant(roomId, userId);
-    if (!isParticipant) {
-      return { error: 'Not a participant' };
+    const enabled = await this.roomsService.isRoomToolEnabled(roomId, userId, 'voice');
+    if (!enabled) {
+      return { error: 'Voice chat is not available in this room' };
     }
 
     // Forward answer to specific user
@@ -115,9 +123,9 @@ export class VoiceGateway {
     const { roomId, to, candidate } = data;
     const userId = client.userId;
 
-    const isParticipant = await this.roomsService.isParticipant(roomId, userId);
-    if (!isParticipant) {
-      return { error: 'Not a participant' };
+    const enabled = await this.roomsService.isRoomToolEnabled(roomId, userId, 'voice');
+    if (!enabled) {
+      return { error: 'Voice chat is not available in this room' };
     }
 
     // Forward ICE candidate to specific user
@@ -135,6 +143,10 @@ export class VoiceGateway {
     const userId = client.userId;
     const voiceRoomId = `voice:${roomId}`;
 
+    if (!(await this.roomsService.isRoomToolEnabled(roomId, userId, 'voice'))) {
+      return { error: 'Voice chat is not available in this room' };
+    }
+
     // Broadcast speaking status to all other users
     client.to(voiceRoomId).emit('voice:speaking', { userId, isSpeaking });
 
@@ -149,6 +161,10 @@ export class VoiceGateway {
     const { roomId, isMuted } = data;
     const userId = client.userId;
     const voiceRoomId = `voice:${roomId}`;
+
+    if (!(await this.roomsService.isRoomToolEnabled(roomId, userId, 'voice'))) {
+      return { error: 'Voice chat is not available in this room' };
+    }
 
     // Broadcast mute status to all other users
     client.to(voiceRoomId).emit('voice:mute', { userId, isMuted });

@@ -1,16 +1,51 @@
 import type { ReactNode } from 'react';
-import { BookOpen, Sparkles } from 'lucide-react';
-import { ThemeToggle } from '@shared/ui';
+import { BookOpen, Languages, Sparkles } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  ThemeToggle,
+} from '@shared/ui';
 
 interface Props {
   children: ReactNode;
 }
 
 export default function AuthLayout({ children }: Props) {
+  const { t, i18n } = useTranslation();
+  const language = i18n.resolvedLanguage?.startsWith('ru') ? 'ru' : 'en';
+
+  const handleLanguageChange = (nextLanguage: 'en' | 'ru') => {
+    window.localStorage.setItem('language', nextLanguage);
+    document.documentElement.lang = nextLanguage;
+    void i18n.changeLanguage(nextLanguage);
+  };
   return (
     <main className="bg-background relative min-h-screen">
       <div className="absolute right-4 top-4 z-10 sm:right-6 sm:top-6">
         <ThemeToggle />
+      </div>
+      <div className="bg-background absolute left-4 top-4 z-10 flex h-10 items-center gap-2 rounded-xl border px-2 sm:left-6 sm:top-6">
+        <Languages aria-hidden="true" className="text-muted-foreground size-4" />
+        <span className="sr-only">{t('navigation.language')}</span>
+        <Select
+          value={language}
+          onValueChange={(value) => handleLanguageChange(value as 'en' | 'ru')}
+        >
+          <SelectTrigger
+            aria-label={t('navigation.language')}
+            className="h-9 w-28 border-0 px-1 shadow-none"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="en">English</SelectItem>
+            <SelectItem value="ru">Русский</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       <div className="grid min-h-screen lg:grid-cols-2">
@@ -23,25 +58,26 @@ export default function AuthLayout({ children }: Props) {
             </span>
             <span>
               <span className="block text-sm font-bold">LearnTogether</span>
-              <span className="text-primary-foreground/70 block text-xs">Study, in sync</span>
+              <span className="text-primary-foreground/70 block text-xs">
+                {t('navigation.tagline')}
+              </span>
             </span>
           </div>
 
           <div className="relative max-w-xl py-16">
             <span className="mb-6 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-sm">
-              <Sparkles className="size-4" />A better way to learn together
+              <Sparkles className="size-4" />
+              {t('auth.eyebrow')}
             </span>
             <h1 className="text-4xl font-semibold leading-tight tracking-tight xl:text-5xl">
-              Good ideas grow when we learn together.
+              {t('auth.heroTitle')}
             </h1>
             <p className="text-primary-foreground/75 mt-5 max-w-lg text-base leading-7">
-              Find your people, join a study room, and make progress at a pace that works for you.
+              {t('auth.heroDescription')}
             </p>
           </div>
 
-          <p className="text-primary-foreground/65 relative text-sm">
-            Your next learning session starts here.
-          </p>
+          <p className="text-primary-foreground/65 relative text-sm">{t('auth.heroFooter')}</p>
         </section>
 
         <section className="flex min-h-screen items-center justify-center px-4 py-20 sm:px-8">

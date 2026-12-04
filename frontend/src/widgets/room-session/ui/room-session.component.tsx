@@ -1,13 +1,11 @@
 import { useCallback, useState } from 'react';
-import { Card, CardContent } from '@shared/ui';
-import { AddVideoDialog } from './add-video-dialog.component';
-import { InviteDialog } from './invite-dialog.component';
 import { JoinRoomPrompt } from './join-room-prompt.component';
-import { RoomHeader } from './room-header.component';
-import { RoomWorkspace } from './room-workspace.component';
 import { useRoomSession } from '../service/use-room-session.hook';
-import { RoomToolsNavigation } from './room-tools-navigation.component';
 import type { RoomPanel, RoomStage } from './room-tools-navigation.component';
+import { getVisibleRoomNavigationState } from '../lib/room-tools-navigation.lib';
+import { useRoomToolsPolicy } from '../service/use-room-tools-policy.hook';
+import { RoomSessionContent } from './room-session-content.component';
+import { RoomSessionState } from './room-session-state.component';
 
 interface Props {
   roomId: string | undefined;
@@ -15,6 +13,7 @@ interface Props {
 
 export function RoomSession({ roomId }: Props) {
   const session = useRoomSession(roomId);
+  const toolPolicy = useRoomToolsPolicy(session.room?.branchId);
   const [stage, setStage] = useState<RoomStage>('video');
   const [activePanel, setActivePanel] = useState<RoomPanel | null>(null);
   const [openedStages, setOpenedStages] = useState<Set<RoomStage>>(() => new Set(['code']));
@@ -22,6 +21,15 @@ export function RoomSession({ roomId }: Props) {
   const [codeSnapshot, setCodeSnapshot] = useState({ roomId, code: '' });
   const [codeReadyRoomId, setCodeReadyRoomId] = useState<string | undefined>();
   const sharedCode = codeSnapshot.roomId === roomId ? codeSnapshot.code : '';
+  const { role, enabledTools } = toolPolicy;
+  const isRoomAdmin = session.isAdmin || role === 'admin' || role === 'teacher';
+  const navigationState = getVisibleRoomNavigationState(
+    stage,
+    activePanel,
+    openedStages,
+    openedPanels,
+    enabledTools,
+  );
   const handleCodeChange = useCallback(
     (code: string) => setCodeSnapshot({ roomId, code }),
     [roomId],
@@ -44,31 +52,44 @@ export function RoomSession({ roomId }: Props) {
 
   if (session.roomLoading || session.participantsLoading) {
     return (
-      <Card>
-        <CardContent className="text-muted-foreground p-6 text-sm">
-          {session.roomLoading ? 'Loading study room...' : 'Checking room membership...'}
-        </CardContent>
-      </Card>
+      <RoomSessionState
+        message={session.roomLoading ? 'Loading study room...' : 'Checking room membership...'}
+      />
+    );
+  }
+
+  if (toolPolicy.isLoading) {
+    return <RoomSessionState message="Loading organization room settings..." />;
+  }
+
+  if (toolPolicy.isError) {
+    return (
+      <RoomSessionState
+        tone="destructive"
+        message="Could not verify this organization room's settings."
+      />
+    );
+  }
+
+  if (!toolPolicy.hasAccess) {
+    return (
+      <RoomSessionState
+        tone="destructive"
+        message="You do not have access to this organization's branch."
+      />
     );
   }
 
   if (!session.roomId || session.roomError || !session.room) {
-    return (
-      <Card>
-        <CardContent className="text-destructive p-6 text-sm">
-          This room could not be found.
-        </CardContent>
-      </Card>
-    );
+    return <RoomSessionState tone="destructive" message="This room could not be found." />;
   }
 
   if (session.participantsError) {
     return (
-      <Card>
-        <CardContent className="text-destructive p-6 text-sm">
-          Could not load room membership. Please refresh and try again.
-        </CardContent>
-      </Card>
+      <RoomSessionState
+        tone="destructive"
+        message="Could not load room membership. Please refresh and try again."
+      />
     );
   }
 
@@ -84,80 +105,24 @@ export function RoomSession({ roomId }: Props) {
   }
 
   return (
-    <div className="space-y-5">
-      <RoomHeader
-        room={session.room}
-        role={session.userRole}
-        participantCount={session.participants.length}
-        isAdmin={session.isAdmin}
-        isConnecting={session.isConnecting}
-        isConnected={session.isConnected}
-        isLeaving={session.leavePending}
-        onInvite={session.openInviteDialog}
-        onLeave={() => void session.handleLeaveRoom()}
-        roomToolsNavigation={
-          <RoomToolsNavigation
-            stage={stage}
-            activePanel={activePanel}
-            onStageChange={handleStageChange}
-            onPanelToggle={handlePanelToggle}
-          />
-        }
-      />
-      {session.leaveError && (
-        <p role="alert" className="text-destructive text-sm">
-          Could not leave the room. Please try again.
-        </p>
-      )}
-      <RoomWorkspace
-        roomId={session.roomId}
-        roomName={session.room.name}
-        video={session.video}
-        sharedCode={sharedCode}
-        onSharedCodeChange={handleCodeChange}
-        onCodeReady={handleCodeReady}
-        isCodeReady={codeReadyRoomId === session.roomId}
-        participants={session.participants}
-        isAdmin={session.isAdmin}
-        onAddVideo={() => session.setVideoDialogOpen(true)}
-        stage={stage}
-        activePanel={activePanel}
-        openedStages={openedStages}
-        openedPanels={openedPanels}
-        onOpenVideoQueue={openVideoQueue}
-      />
-      <AddVideoDialog
-        open={session.videoDialogOpen}
-        videoUrl={session.videoUrl}
-        videoError={session.videoError}
-        isSaving={session.videoSaving}
-        hasSaveError={session.videoSaveError}
-        onOpenChange={(open) => {
-          session.setVideoDialogOpen(open);
-          if (!open) session.setVideoError(null);
-        }}
-        onVideoUrlChange={(value) => {
-          session.setVideoUrl(value);
-          session.setVideoError(null);
-          session.resetVideoMutation();
-        }}
-        onSubmit={session.handleVideoSubmit}
-      />
-      <InviteDialog
-        open={session.inviteDialogOpen}
-        search={session.userSearch}
-        candidates={session.inviteCandidates}
-        isSearching={session.searchingUsers}
-        hasSearchError={session.userSearchError}
-        status={session.inviteStatus}
-        isInviting={session.invitePending}
-        hasInviteError={session.inviteError}
-        onOpenChange={session.handleInviteDialogChange}
-        onSearchChange={(value) => {
-          session.setUserSearch(value);
-        }}
-        onInvite={session.handleInvite}
-      />
-    </div>
+    <RoomSessionContent
+      session={session}
+      roomId={session.roomId}
+      room={session.room}
+      participants={session.participants}
+      enabledTools={enabledTools}
+      isAdmin={isRoomAdmin}
+      stage={navigationState.stage ?? 'video'}
+      activePanel={navigationState.activePanel}
+      openedStages={navigationState.openedStages}
+      openedPanels={navigationState.openedPanels}
+      sharedCode={sharedCode}
+      isCodeReady={codeReadyRoomId === session.roomId}
+      onStageChange={handleStageChange}
+      onPanelToggle={handlePanelToggle}
+      onOpenVideoQueue={openVideoQueue}
+      onSharedCodeChange={handleCodeChange}
+      onCodeReady={handleCodeReady}
+    />
   );
 }

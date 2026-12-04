@@ -1,7 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { authApi } from '../api/auth.api';
 import { useAuthStore } from './store/auth.store';
-import type { LoginRequest, RegisterRequest } from '../type/auth.type';
+import type {
+  GuestEntryRequest,
+  LinkGuestAccountRequest,
+  LoginRequest,
+  RegisterRequest,
+} from '../type/auth.type';
 
 export const useLogin = () => {
   const setTokens = useAuthStore((state) => state.setTokens);
@@ -25,6 +30,34 @@ export const useRegister = () => {
     onSuccess: (response) => {
       setTokens(response.accessToken, response.refreshToken);
       setUser(response.user);
+    },
+  });
+};
+
+export const useGuestEntry = () => {
+  const setTokens = useAuthStore((state) => state.setTokens);
+  const setUser = useAuthStore((state) => state.setUser);
+
+  return useMutation({
+    mutationFn: (data: GuestEntryRequest) => authApi.guestEntry(data),
+    onSuccess: (response) => {
+      setTokens(response.accessToken, response.refreshToken);
+      setUser(response.user);
+    },
+  });
+};
+
+export const useLinkGuestAccount = () => {
+  const queryClient = useQueryClient();
+  const setTokens = useAuthStore((state) => state.setTokens);
+  const setUser = useAuthStore((state) => state.setUser);
+
+  return useMutation({
+    mutationFn: (data: LinkGuestAccountRequest) => authApi.linkGuest(data),
+    onSuccess: (response) => {
+      setTokens(response.accessToken, response.refreshToken);
+      setUser(response.user);
+      void queryClient.invalidateQueries({ queryKey: ['current-user'] });
     },
   });
 };

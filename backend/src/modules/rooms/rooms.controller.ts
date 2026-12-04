@@ -15,6 +15,8 @@ import {
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { RoomsService } from './rooms.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RoleGuard } from '@common/guards/role.guard';
+import { Roles, USER_ROLES } from '@common/decorators/roles.decorator';
 import { CreateRoomDto, UpdateRoomDto, UpdateParticipantRoleDto } from './dto/rooms.dto';
 import { SendRoomMessageDto } from './dto/send-room-message.dto';
 import { SetRoomVideoDto } from './dto/set-room-video.dto';
@@ -25,7 +27,8 @@ import type { AuthenticatedRequest } from '@common/types/authenticated-request';
 
 @ApiTags('rooms')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RoleGuard)
+@Roles(...USER_ROLES)
 @Controller('rooms')
 export class RoomsController {
   constructor(
@@ -101,8 +104,8 @@ export class RoomsController {
   @Get(':id/video')
   @ApiOperation({ summary: 'Get current video for room' })
   @ApiResponse({ status: 200, description: 'Current video retrieved' })
-  async getRoomVideo(@Param('id') id: string) {
-    return this.roomsService.getCurrentVideo(id);
+  async getRoomVideo(@Request() req: AuthenticatedRequest, @Param('id') id: string) {
+    return this.roomsService.getCurrentVideo(id, req.user.userId);
   }
 
   @Get(':id/video/queue')
@@ -172,8 +175,8 @@ export class RoomsController {
   @Get(':id/participants')
   @ApiOperation({ summary: 'Get room participants' })
   @ApiResponse({ status: 200, description: 'Participants retrieved' })
-  async getParticipants(@Param('id') id: string) {
-    return this.roomsService.getParticipants(id);
+  async getParticipants(@Request() req: AuthenticatedRequest, @Param('id') id: string) {
+    return this.roomsService.getParticipants(id, req.user.userId);
   }
 
   @Get(':id/messages')
@@ -256,8 +259,8 @@ export class RoomsController {
   @ApiOperation({ summary: 'Get room by ID' })
   @ApiResponse({ status: 200, description: 'Room retrieved' })
   @ApiResponse({ status: 404, description: 'Room not found' })
-  async getRoom(@Param('id') id: string) {
-    return this.roomsService.findById(id);
+  async getRoom(@Request() req: AuthenticatedRequest, @Param('id') id: string) {
+    return this.roomsService.findById(id, req.user.userId);
   }
 
   @Put(':id')

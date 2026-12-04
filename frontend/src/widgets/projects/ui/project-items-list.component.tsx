@@ -97,7 +97,7 @@ export function ProjectItemsList({ projectId, items }: Props) {
           <AddMaterialTile onClick={() => setIsAddOpen(true)} />
         </div>
       ) : visibleItems.length ? (
-        <div className="grid gap-3 xl:grid-cols-2">
+        <div className="grid max-h-[42rem] gap-3 overflow-y-auto pr-2 xl:grid-cols-2">
           <AddMaterialTile onClick={() => setIsAddOpen(true)} />
           {visibleItems.map((item) => (
             <ProjectItemCard
