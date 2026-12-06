@@ -40,8 +40,7 @@ export function LanguageSwitcher() {
   };
 
   return (
-    <div className="text-muted-foreground flex items-center gap-1.5 rounded-xl border px-2">
-      <Languages aria-hidden="true" className="size-4" />
+    <div className="text-muted-foreground">
       <span className="sr-only">{t('navigation.language')}</span>
       <Select
         value={language}
@@ -50,8 +49,9 @@ export function LanguageSwitcher() {
       >
         <SelectTrigger
           aria-label={t('navigation.language')}
-          className="h-9 w-28 border-0 px-1 shadow-none"
+          className="h-9 w-max border border-border px-2 shadow-none"
         >
+          <Languages aria-hidden="true" className="size-4" />
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

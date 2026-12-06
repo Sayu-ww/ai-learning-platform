@@ -21,6 +21,7 @@ const RoomCodeEditor = lazy(() =>
 interface Props {
   roomId: string;
   roomName: string;
+  roomDescription: string | null;
   branchId: string | null;
   video: RoomVideoResponse | null;
   sharedCode: string;
@@ -41,6 +42,7 @@ interface Props {
 export function RoomWorkspace({
   roomId,
   roomName,
+  roomDescription,
   branchId,
   video,
   sharedCode,
@@ -62,14 +64,19 @@ export function RoomWorkspace({
     <div className="flex flex-col items-start gap-4 lg:flex-row">
       <section className="w-full min-w-0 flex-1 space-y-4" aria-label={t('roomSession.workspace')}>
         {stage === 'video' && enabledTools.includes('video') && (
-          <RoomVideoStage
-            roomId={roomId}
-            video={video}
-            isAdmin={isAdmin}
-            queueEnabled={enabledTools.includes('queue')}
-            onAddVideo={onAddVideo}
-            onOpenQueue={onOpenVideoQueue}
-          />
+          <>
+            <RoomVideoStage
+              roomId={roomId}
+              video={video}
+              isAdmin={isAdmin}
+              queueEnabled={enabledTools.includes('queue')}
+              onAddVideo={onAddVideo}
+              onOpenQueue={onOpenVideoQueue}
+            />
+            {roomDescription && (
+              <p className="text-muted-foreground max-w-2xl text-sm leading-6">{roomDescription}</p>
+            )}
+          </>
         )}
         {openedStages.has('whiteboard') && (
           <div hidden={stage !== 'whiteboard'}>
