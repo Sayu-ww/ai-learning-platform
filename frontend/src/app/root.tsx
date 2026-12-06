@@ -5,7 +5,15 @@ import stylesheetUrl from '../index.css?url';
 import { AppProviders } from './providers/app-providers.provider';
 
 // eslint-disable-next-line react-refresh/only-export-components -- React Router requires route metadata exports here.
-export const links: LinksFunction = () => [{ rel: 'stylesheet', href: stylesheetUrl }];
+export const links: LinksFunction = () => [
+  { rel: 'stylesheet', href: stylesheetUrl },
+  { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+  { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16x16.png' },
+  { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' },
+  { rel: 'shortcut icon', href: '/favicon.ico' },
+  { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
+  { rel: 'manifest', href: '/site.webmanifest' },
+];
 
 // eslint-disable-next-line react-refresh/only-export-components -- React Router requires route metadata exports here.
 export const meta: MetaFunction = () => [
