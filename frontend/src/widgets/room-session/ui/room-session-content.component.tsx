@@ -80,6 +80,7 @@ export function RoomSessionContent({
         <RoomWorkspace
           roomId={roomId}
           roomName={room.name}
+          roomDescription={room.description ?? null}
           branchId={room.branchId ?? null}
           video={session.video}
           sharedCode={sharedCode}

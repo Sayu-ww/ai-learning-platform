@@ -46,7 +46,6 @@ export function RoomHeader({
           <h1 className="max-w-full truncate text-2xl font-semibold tracking-tight sm:text-3xl">
             {room.name}
           </h1>
-          {roomToolsNavigation}
           <span className="bg-accent text-accent-foreground rounded-full px-3 py-1 text-xs font-medium">
             {role}
           </span>
@@ -63,13 +62,8 @@ export function RoomHeader({
             </span>
           )}
         </div>
-        {room.description && (
-          <p className="text-muted-foreground mt-2 max-w-2xl text-sm leading-6">
-            {room.description}
-          </p>
-        )}
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex gap-2">
         <span className="text-muted-foreground inline-flex items-center gap-2 text-sm">
           <Users className="size-4" />
           {participantCount} {participantCount === 1 ? 'participant' : 'participants'}
@@ -80,6 +74,7 @@ export function RoomHeader({
             Invite
           </Button>
         )}
+        {roomToolsNavigation}
         {role === 'owner' && (
           <label className="text-muted-foreground inline-flex min-h-10 items-center gap-2 rounded-xl border px-3 text-xs">
             <input
