@@ -200,7 +200,7 @@ export function useVideoPlayer({ roomId, videoId, isAdmin, autoplay = false }: P
       socket.off('connect', requestSyncState);
       if (applyingRemoteStateTimerRef.current) clearTimeout(applyingRemoteStateTimerRef.current);
     };
-  }, [applySyncState, roomId]);
+  }, [applySyncState, isReady, roomId]);
 
   useEffect(() => {
     setIsReady(false);

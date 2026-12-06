@@ -50,15 +50,16 @@
 
 @layer base {
   * {
-    @apply box-border border-border;
+    @apply border-border box-border;
   }
 
   html {
     @apply min-h-full scroll-smooth;
   }
 
+
   body {
-    @apply m-0 min-h-screen min-w-0 bg-background font-sans text-foreground antialiased;
+    @apply bg-background text-foreground m-0 min-h-screen min-w-0 font-sans antialiased;
   }
 
   #root {

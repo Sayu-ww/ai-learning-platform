@@ -11,8 +11,6 @@ import { Server } from 'socket.io';
 import { UseGuards } from '@nestjs/common';
 import { RoleGuard } from '@common/guards/role.guard';
 import { Roles, USER_ROLES } from '@common/decorators/roles.decorator';
-import { JwtService } from '@nestjs/jwt';
-import { ConfigService } from '@nestjs/config';
 import { WsJwtGuard, type AuthenticatedSocket } from './guards/ws-jwt.guard';
 import { RoomsService } from '@modules/rooms/rooms.service';
 import { getCorsOrigins } from '../common/utils/cors-origins.util';
@@ -33,31 +31,15 @@ export class RoomsGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   constructor(
     private roomsService: RoomsService,
-    private jwtService: JwtService,
-    private configService: ConfigService,
+    private wsJwtGuard: WsJwtGuard,
   ) {}
 
   async handleConnection(client: AuthenticatedSocket) {
     // @UseGuards(WsJwtGuard) only applies to @SubscribeMessage handlers — the
     // connection event bypasses the guard pipeline, so authenticate here.
-    const token = client.handshake?.auth?.token;
-    if (!token) {
-      console.warn('WebSocket connection attempt without token', {
-        socketId: client.id,
-      });
-      client.disconnect(true);
-      return;
-    }
-
     try {
-      const payload = this.jwtService.verify<{ sub: string }>(token, {
-        secret: this.configService.get<string>('JWT_SECRET'),
-      });
-      client.userId = payload.sub;
-    } catch (error) {
-      console.warn('WebSocket connection rejected: invalid token', {
-        socketId: client.id,
-      });
+      this.wsJwtGuard.authenticateClient(client);
+    } catch {
       client.disconnect(true);
       return;
     }

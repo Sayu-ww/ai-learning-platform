@@ -1,12 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { authApi } from '../api/auth.api';
-import { useAuthStore } from './store/auth.store';
 import type {
   GuestEntryRequest,
   LinkGuestAccountRequest,
   LoginRequest,
   RegisterRequest,
 } from '../type/auth.type';
+import { useAuthStore } from './store/auth.store';
 
 export const useLogin = () => {
   const setTokens = useAuthStore((state) => state.setTokens);

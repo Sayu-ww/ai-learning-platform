@@ -1,8 +1,8 @@
+import { Button } from '@shared/ui';
+import { useUpdateRoomMutation, type Room } from '@units/rooms';
 import { ArrowLeft, UserPlus, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { Button } from '@shared/ui';
-import { useUpdateRoomMutation, type Room } from '@units/rooms';
 import { RoomActionsMenu } from './room-actions-menu.component';
 
 interface Props {
@@ -46,7 +46,7 @@ export function RoomHeader({
           <h1 className="max-w-full truncate text-2xl font-semibold tracking-tight sm:text-3xl">
             {room.name}
           </h1>
-          {roomToolsNavigation}
+
           <span className="bg-accent text-accent-foreground rounded-full px-3 py-1 text-xs font-medium">
             {role}
           </span>
@@ -74,6 +74,7 @@ export function RoomHeader({
           <Users className="size-4" />
           {participantCount} {participantCount === 1 ? 'participant' : 'participants'}
         </span>
+        {roomToolsNavigation}
         {isAdmin && (
           <Button type="button" variant="outline" onClick={onInvite} className="rounded-xl">
             <UserPlus className="mr-2 size-4" />
