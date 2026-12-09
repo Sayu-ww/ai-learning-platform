@@ -1,7 +1,6 @@
 import { Button } from '@shared/ui';
 import { useUpdateRoomMutation, type Room } from '@units/rooms';
 import { ArrowLeft, UserPlus, Users } from 'lucide-react';
-import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { RoomActionsMenu } from './room-actions-menu.component';
 
@@ -15,7 +14,6 @@ interface Props {
   isLeaving: boolean;
   onInvite: () => void;
   onLeave: () => void;
-  roomToolsNavigation: ReactNode;
 }
 
 export function RoomHeader({
@@ -28,7 +26,6 @@ export function RoomHeader({
   isLeaving,
   onInvite,
   onLeave,
-  roomToolsNavigation,
 }: Props) {
   const updateRoom = useUpdateRoomMutation();
 
@@ -42,7 +39,7 @@ export function RoomHeader({
           <ArrowLeft className="size-4" />
           All rooms
         </Link>
-        <div className="mt-3 flex flex-wrap items-center gap-3">
+        <div className=" flex flex-wrap items-center gap-3">
           <h1 className="max-w-full truncate text-2xl font-semibold tracking-tight sm:text-3xl">
             {room.name}
           </h1>
@@ -68,14 +65,12 @@ export function RoomHeader({
           <Users className="size-4" />
           {participantCount} {participantCount === 1 ? 'participant' : 'participants'}
         </span>
-        {roomToolsNavigation}
         {isAdmin && (
           <Button type="button" variant="outline" onClick={onInvite} className="rounded-xl">
             <UserPlus className="mr-2 size-4" />
             Invite
           </Button>
         )}
-        {roomToolsNavigation}
         {role === 'owner' && (
           <label className="text-muted-foreground inline-flex min-h-10 items-center gap-2 rounded-xl border px-3 text-xs">
             <input

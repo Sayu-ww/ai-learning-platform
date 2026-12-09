@@ -1,6 +1,3 @@
-import type { ReactNode } from 'react';
-import { BookOpen, Languages, Sparkles } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
 import {
   Select,
   SelectContent,
@@ -9,6 +6,9 @@ import {
   SelectValue,
   ThemeToggle,
 } from '@shared/ui';
+import { BookOpen, Languages, Sparkles } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   children: ReactNode;
@@ -28,8 +28,7 @@ export default function AuthLayout({ children }: Props) {
       <div className="absolute right-4 top-4 z-10 sm:right-6 sm:top-6">
         <ThemeToggle />
       </div>
-      <div className="bg-background absolute left-4 top-4 z-10 flex h-10 items-center gap-2 rounded-xl border px-2 sm:left-6 sm:top-6">
-        <Languages aria-hidden="true" className="text-muted-foreground size-4" />
+      <div className="bg-background absolute left-4 top-4 z-10 flex h-10 items-center gap-2 rounded-xl border sm:left-2 sm:top-2">
         <span className="sr-only">{t('navigation.language')}</span>
         <Select
           value={language}
@@ -37,8 +36,9 @@ export default function AuthLayout({ children }: Props) {
         >
           <SelectTrigger
             aria-label={t('navigation.language')}
-            className="h-9 w-28 border-0 px-1 shadow-none"
+            className="h-9 w-max border-0 px-2 shadow-none"
           >
+            <Languages aria-hidden="true" className="text-muted-foreground size-4" />
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

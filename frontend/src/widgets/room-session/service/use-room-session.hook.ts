@@ -185,6 +185,8 @@ export function useRoomSession(roomId: string | undefined) {
     participantsError: participantsQuery.isError,
     isRoomParticipant,
     userRole,
+    isGuest: user?.isGuest ?? false,
+    accountRole: user?.role ?? 'student',
     isAdmin,
     isConnected,
     isConnecting,

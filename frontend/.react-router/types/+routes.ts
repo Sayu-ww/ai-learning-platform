@@ -22,9 +22,6 @@ type Pages = {
       "roomId": string;
     };
   };
-  "/participants": {
-    params: {};
-  };
   "/rooms": {
     params: {};
   };
@@ -73,11 +70,11 @@ type Pages = {
 type RouteFiles = {
   "root.tsx": | {
     id: "root";
-    page: "/" | "/organizations" | "/rooms/:roomId" | "/participants" | "/rooms" | "/dashboard" | "/org-files" | "/projects" | "/projects/:projectId" | "/courses" | "/profile" | "/files" | "/join" | "/register" | "/guest" | "/login" | "/*";
+    page: "/" | "/organizations" | "/rooms/:roomId" | "/rooms" | "/dashboard" | "/org-files" | "/projects" | "/projects/:projectId" | "/courses" | "/profile" | "/files" | "/join" | "/register" | "/guest" | "/login" | "/*";
   };
   "routes/_workspace.tsx": | {
     id: "routes/_workspace";
-    page: "/organizations" | "/rooms/:roomId" | "/participants" | "/rooms" | "/dashboard" | "/org-files" | "/projects" | "/projects/:projectId" | "/courses" | "/profile" | "/files" | "/join";
+    page: "/organizations" | "/rooms/:roomId" | "/rooms" | "/dashboard" | "/org-files" | "/projects" | "/projects/:projectId" | "/courses" | "/profile" | "/files" | "/join";
   };
   "routes/_workspace.organizations.tsx": | {
     id: "routes/_workspace.organizations";
@@ -86,10 +83,6 @@ type RouteFiles = {
   "routes/_workspace.rooms.$roomId.tsx": | {
     id: "routes/_workspace.rooms.$roomId";
     page: | "/rooms/:roomId";
-  };
-  "routes/_workspace.participants.tsx": | {
-    id: "routes/_workspace.participants";
-    page: | "/participants";
   };
   "routes/_workspace.rooms._index.tsx": | {
     id: "routes/_workspace.rooms._index";
@@ -158,7 +151,6 @@ type RouteModules = {
   "routes/_workspace": typeof import("./src/app/routes/_workspace.tsx");
   "routes/_workspace.organizations": typeof import("./src/app/routes/_workspace.organizations.tsx");
   "routes/_workspace.rooms.$roomId": typeof import("./src/app/routes/_workspace.rooms.$roomId.tsx");
-  "routes/_workspace.participants": typeof import("./src/app/routes/_workspace.participants.tsx");
   "routes/_workspace.rooms._index": typeof import("./src/app/routes/_workspace.rooms._index.tsx");
   "routes/_workspace.dashboard": typeof import("./src/app/routes/_workspace.dashboard.tsx");
   "routes/_workspace.org-files": typeof import("./src/app/routes/_workspace.org-files.tsx");

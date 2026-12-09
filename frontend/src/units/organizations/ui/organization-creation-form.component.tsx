@@ -54,8 +54,9 @@ export function OrganizationCreationForm({ open, onOpenChange }: Props) {
             and add branches later.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-2">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2 sm:grid sm:grid-cols-2 sm:">
+<div className="space-y-2 w-full">
             <Label htmlFor="organization-name">Organization name</Label>
             <Input
               id="organization-name"
@@ -65,7 +66,7 @@ export function OrganizationCreationForm({ open, onOpenChange }: Props) {
               required
             />
           </div>
-          <div className="space-y-2">
+          <div className="space-y-2 w-full">
             <Label htmlFor="organization-branch">First branch</Label>
             <Input
               id="organization-branch"
@@ -74,17 +75,21 @@ export function OrganizationCreationForm({ open, onOpenChange }: Props) {
               maxLength={160}
               placeholder="Main branch"
             />
+
+            
           </div>
           {actions.create.isError && (
             <p role="alert" className="text-destructive text-sm sm:col-span-2">
               {getOrganizationErrorMessage(actions.create.error, 'Could not create organization.')}
             </p>
           )}
-          <div className="flex justify-end gap-2 sm:col-span-2">
-            <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
+          </div>
+          
+          <div className="flex justify-center gap-2 sm:col-span-2">
+            <Button className='w-full' type="button" variant="outline" onClick={() => handleOpenChange(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={!name.trim() || actions.create.isPending}>
+            <Button className='w-full' type="submit" disabled={!name.trim() || actions.create.isPending}>
               {actions.create.isPending ? 'Creating...' : 'Create organization'}
             </Button>
           </div>

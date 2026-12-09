@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   Button,
   Dialog,
@@ -15,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@shared/ui';
+import { useState } from 'react';
 import type { AIConfig } from '../type/ai-chat.type';
 
 interface Props {

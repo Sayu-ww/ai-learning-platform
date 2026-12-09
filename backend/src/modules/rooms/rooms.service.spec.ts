@@ -173,7 +173,7 @@ describe('RoomsService video queue', () => {
       query: {
         roomParticipants: { findFirst: vi.fn().mockResolvedValue({ role: 'participant' }) },
         rooms: { findFirst: vi.fn().mockResolvedValue({ branchId: null }) },
-        users: { findFirst: vi.fn().mockResolvedValue({ isGuest: false }) },
+        users: { findFirst: vi.fn().mockResolvedValue({ role: 'teacher', isGuest: false }) },
       },
       transaction,
     } as unknown as Database;
@@ -205,7 +205,7 @@ describe('RoomsService video queue', () => {
       query: {
         roomParticipants: { findFirst: vi.fn().mockResolvedValue({ role: 'owner' }) },
         rooms: { findFirst: vi.fn().mockResolvedValue({ branchId: null }) },
-        users: { findFirst: vi.fn().mockResolvedValue({ isGuest: false }) },
+        users: { findFirst: vi.fn().mockResolvedValue({ role: 'teacher', isGuest: false }) },
       },
       transaction,
     } as unknown as Database;
@@ -256,7 +256,7 @@ describe('RoomsService video queue', () => {
       query: {
         roomParticipants: { findFirst: vi.fn().mockResolvedValue({ role: 'owner' }) },
         rooms: { findFirst: vi.fn().mockResolvedValue({ branchId: null }) },
-        users: { findFirst: vi.fn().mockResolvedValue({ isGuest: false }) },
+        users: { findFirst: vi.fn().mockResolvedValue({ role: 'teacher', isGuest: false }) },
       },
       transaction,
     } as unknown as Database;
@@ -276,6 +276,52 @@ describe('RoomsService video queue', () => {
 });
 
 describe('RoomsService organization room tools', () => {
+  it.each([
+    { user: { role: 'student', isGuest: true }, branchId: null, allowed: false },
+    { user: { role: 'student', isGuest: false }, branchId: null, allowed: false },
+    { user: { role: 'teacher', isGuest: false }, branchId: null, allowed: true },
+  ])(
+    'restricts queue access by account role and guest status',
+    async ({ user, branchId, allowed }) => {
+      const db = {
+        query: {
+          roomParticipants: { findFirst: vi.fn().mockResolvedValue({ role: 'participant' }) },
+          rooms: { findFirst: vi.fn().mockResolvedValue({ branchId }) },
+          users: { findFirst: vi.fn().mockResolvedValue(user) },
+        },
+      } as unknown as Database;
+      const service = new RoomsService(db);
+      vi.spyOn(service, 'isParticipant').mockResolvedValue(true);
+
+      await expect(service.isRoomToolEnabled('room-id', 'user-id', 'queue')).resolves.toBe(allowed);
+    },
+  );
+
+  it('allows organization teachers to use the queue even when their account role is student', async () => {
+    const limit = vi
+      .fn()
+      .mockResolvedValueOnce([{ organizationId: 'organization-id' }])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ role: 'teacher' }]);
+    const where = vi.fn(() => ({ limit }));
+    const from = vi.fn(() => ({ where }));
+    const db = {
+      query: {
+        roomParticipants: { findFirst: vi.fn().mockResolvedValue({ role: 'participant' }) },
+        rooms: { findFirst: vi.fn().mockResolvedValue({ branchId: 'branch-id' }) },
+        users: { findFirst: vi.fn().mockResolvedValue({ role: 'student', isGuest: false }) },
+        organizationBranches: {
+          findFirst: vi.fn().mockResolvedValue({ enabledTools: ['queue'] }),
+        },
+      },
+      select: vi.fn(() => ({ from })),
+    } as unknown as Database;
+    const service = new RoomsService(db);
+    vi.spyOn(service, 'isParticipant').mockResolvedValue(true);
+
+    await expect(service.isRoomToolEnabled('room-id', 'teacher-id', 'queue')).resolves.toBe(true);
+  });
+
   it('does not expose room tools disabled by the branch policy', async () => {
     const limit = vi
       .fn()

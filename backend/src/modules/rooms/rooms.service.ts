@@ -716,6 +716,17 @@ export class RoomsService {
       where: eq(schema.rooms.id, roomId),
     });
     if (!room) return false;
+
+    if (tool === 'queue') {
+      const user = await this.db.query.users.findFirst({
+        where: eq(schema.users.id, userId),
+        columns: { role: true, isGuest: true },
+      });
+      if (!user || user.isGuest) return false;
+      const role = room.branchId ? await this.getBranchRole(room.branchId, userId) : user.role;
+      if (!role || role === 'student') return false;
+    }
+
     if (!room.branchId) return true;
 
     return this.isBranchToolEnabled(room.branchId, tool);

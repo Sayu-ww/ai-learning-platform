@@ -1,17 +1,19 @@
 import { MessageCircle, Paperclip, Send, X } from 'lucide-react';
 import { Button, Card, CardContent, CardHeader, CardTitle, Input } from '@shared/ui';
+import { cn } from '@shared/lib';
 import { useRoomChat } from '../service/use-room-chat.hook';
 import { RoomMessageList } from './room-message-list.component';
 
 interface Props {
   roomId: string;
+  className?: string;
 }
 
-export default function RoomChat({ roomId }: Props) {
+export default function RoomChat({ roomId, className }: Props) {
   const chat = useRoomChat(roomId);
 
   return (
-    <Card className="flex h-[34rem] min-h-80 flex-col rounded-2xl">
+    <Card className={cn('flex h-[34rem] min-h-80 flex-col rounded-2xl', className)}>
       <CardHeader className="flex-row items-center gap-2 space-y-0 border-b px-4 py-4">
         <MessageCircle className="text-muted-foreground size-4" />
         <CardTitle className="text-base">Room chat</CardTitle>

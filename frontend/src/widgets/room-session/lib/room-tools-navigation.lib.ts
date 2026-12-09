@@ -1,12 +1,13 @@
-import { Code2, ListVideo, MessageCircle, Mic, Pencil, Users, Video } from 'lucide-react';
+import { Bot, Code2, ListVideo, MessageCircle, Mic, Pencil, Users, Video } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { DEFAULT_ROOM_TOOL_IDS, type RoomToolId } from '@units/room-tools';
 
-export type RoomStage = 'video' | 'whiteboard' | 'code' | 'chats';
-export type RoomPanel = 'participants' | 'voice' | 'queue';
+export type RoomStage = 'video' | 'whiteboard' | 'code';
+export type RoomPanel = 'participants' | 'voice' | 'queue' | 'room-chat' | 'ai-chat';
+type RoomToolActionId = RoomToolId | 'room-chat' | 'ai-chat';
 
 export interface RoomToolItem {
-  id: RoomToolId;
+  id: RoomToolActionId;
   label: string;
   Icon: LucideIcon;
   isActive: boolean;
@@ -18,14 +19,12 @@ export interface RoomToolGroup {
   items: RoomToolItem[];
 }
 
-const ROOM_STAGES: RoomStage[] = ['video', 'whiteboard', 'code', 'chats'];
+const ROOM_STAGES: RoomStage[] = ['video', 'whiteboard', 'code'];
 
-export function closeRoomToolsAndSelect(
-  onClose: (returnFocus?: boolean) => void,
-  onSelect: () => void,
-) {
-  onClose(true);
-  onSelect();
+function isRoomPanelEnabled(panel: RoomPanel, enabledTools: RoomToolId[]) {
+  return panel === 'room-chat' || panel === 'ai-chat'
+    ? enabledTools.includes('chats')
+    : enabledTools.includes(panel);
 }
 
 export function getVisibleRoomNavigationState(
@@ -38,9 +37,11 @@ export function getVisibleRoomNavigationState(
   const availableStages = ROOM_STAGES.filter((item) => enabledTools.includes(item));
   return {
     stage: availableStages.includes(stage) ? stage : availableStages[0],
-    activePanel: activePanel && enabledTools.includes(activePanel) ? activePanel : null,
+    activePanel: activePanel && isRoomPanelEnabled(activePanel, enabledTools) ? activePanel : null,
     openedStages: new Set([...openedStages].filter((item) => enabledTools.includes(item))),
-    openedPanels: new Set([...openedPanels].filter((item) => enabledTools.includes(item))),
+    openedPanels: new Set(
+      [...openedPanels].filter((item) => isRoomPanelEnabled(item, enabledTools)),
+    ),
   };
 }
 
@@ -54,7 +55,7 @@ export function getRoomToolGroups(
   const enabled = new Set(enabledTools);
   const groups: RoomToolGroup[] = [
     {
-      label: 'Workspace',
+      label: 'workspaceGroup',
       items: [
         {
           id: 'video',
@@ -77,18 +78,25 @@ export function getRoomToolGroups(
           isActive: stage === 'code',
           onSelect: () => onStageChange('code'),
         },
-        {
-          id: 'chats',
-          label: 'Chat and AI',
-          Icon: MessageCircle,
-          isActive: stage === 'chats',
-          onSelect: () => onStageChange('chats'),
-        },
       ],
     },
     {
-      label: 'Participants and communication',
+      label: 'communicationGroup',
       items: [
+        {
+          id: 'room-chat',
+          label: 'Participants chat',
+          Icon: MessageCircle,
+          isActive: activePanel === 'room-chat',
+          onSelect: () => onPanelToggle('room-chat'),
+        },
+        {
+          id: 'ai-chat',
+          label: 'AI chat',
+          Icon: Bot,
+          isActive: activePanel === 'ai-chat',
+          onSelect: () => onPanelToggle('ai-chat'),
+        },
         {
           id: 'participants',
           label: 'Participants',
@@ -106,7 +114,7 @@ export function getRoomToolGroups(
       ],
     },
     {
-      label: 'Materials',
+      label: 'materialsGroup',
       items: [
         {
           id: 'queue',
@@ -121,7 +129,11 @@ export function getRoomToolGroups(
   return groups
     .map((group) => ({
       ...group,
-      items: group.items.filter((item) => enabled.has(item.id)),
+      items: group.items.filter((item) =>
+        item.id === 'room-chat' || item.id === 'ai-chat'
+          ? enabled.has('chats')
+          : enabled.has(item.id),
+      ),
     }))
     .filter((group) => group.items.length > 0);
 }

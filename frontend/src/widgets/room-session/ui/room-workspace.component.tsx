@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@shared/ui';
 import type { RoomParticipantDetails } from '@units/rooms';
@@ -6,8 +7,7 @@ import type { RoomVideoResponse } from '@units/video-sync';
 import type { RoomPanel, RoomStage } from './room-tools-navigation.component';
 import { RoomVideoStage } from './room-video-stage.component';
 import type { RoomToolId } from '@units/room-tools';
-import { RoomWorkspacePanels } from './room-workspace-panels.component';
-import { RoomChatStage } from './room-chat-stage.component';
+import { RoomCommunicationPanel } from './room-communication-panel.component';
 
 const Whiteboard = lazy(() =>
   import('@units/whiteboard').then(({ Whiteboard: WhiteboardEditor }) => ({
@@ -37,6 +37,8 @@ interface Props {
   openedStages: Set<RoomStage>;
   openedPanels: Set<RoomPanel>;
   onOpenVideoQueue: () => void;
+  onPanelToggle: (panel: RoomPanel) => void;
+  roomToolsNavigation: ReactNode;
 }
 
 export function RoomWorkspace({
@@ -58,85 +60,107 @@ export function RoomWorkspace({
   openedStages,
   openedPanels,
   onOpenVideoQueue,
+  onPanelToggle,
+  roomToolsNavigation,
 }: Props) {
   const { t } = useTranslation();
+  const isSidePanelOpen =
+    activePanel === 'room-chat' ||
+    activePanel === 'ai-chat' ||
+    activePanel === 'participants' ||
+    activePanel === 'queue' ||
+    activePanel === 'voice';
+  const hasOpenedSidePanel = [...openedPanels].some((panel) =>
+    ['room-chat', 'ai-chat', 'participants', 'queue', 'voice'].includes(panel),
+  );
+  const communicationPanel = hasOpenedSidePanel ? (
+    <RoomCommunicationPanel
+      roomId={roomId}
+      roomName={roomName}
+      branchId={branchId}
+      video={video}
+      sharedCode={sharedCode}
+      isCodeReady={isCodeReady}
+      activePanel={activePanel}
+      openedPanels={openedPanels}
+      onPanelToggle={onPanelToggle}
+      participants={participants}
+      currentVideoId={video?.videoId ?? null}
+      enabledTools={enabledTools}
+      isAdmin={isAdmin}
+      canAccessQueue={enabledTools.includes('queue')}
+      isVisible={isSidePanelOpen}
+    />
+  ) : null;
+
   return (
-    <div className="flex flex-col items-start gap-4 lg:flex-row">
-      <section className="w-full min-w-0 flex-1 space-y-4" aria-label={t('roomSession.workspace')}>
-        {stage === 'video' && enabledTools.includes('video') && (
-          <>
-            <RoomVideoStage
-              roomId={roomId}
-              video={video}
-              isAdmin={isAdmin}
-              queueEnabled={enabledTools.includes('queue')}
-              onAddVideo={onAddVideo}
-              onOpenQueue={onOpenVideoQueue}
-            />
-            {roomDescription && (
-              <p className="text-muted-foreground max-w-2xl text-sm leading-6">{roomDescription}</p>
-            )}
-          </>
-        )}
-        {openedStages.has('whiteboard') && (
-          <div hidden={stage !== 'whiteboard'}>
-            <Card className="overflow-hidden rounded-2xl">
-              <CardHeader>
-                <CardTitle className="text-base">{t('roomSession.whiteboard')}</CardTitle>
-              </CardHeader>
-              <CardContent className="p-3 sm:p-5">
-                <Suspense
-                  fallback={
-                    <div className="text-muted-foreground grid h-48 place-items-center text-sm">
-                      {t('roomSession.loadingWhiteboard')}
-                    </div>
-                  }
-                >
-                  <Whiteboard roomId={roomId} />
-                </Suspense>
-              </CardContent>
-            </Card>
-          </div>
-        )}
-        {openedStages.has('code') && (
-          <div hidden={stage !== 'code'}>
-            <Suspense
-              fallback={
-                <div className="text-muted-foreground grid h-48 place-items-center text-sm">
-                  {t('roomSession.loadingCodeEditor')}
-                </div>
-              }
-            >
-              <RoomCodeEditor
-                key={roomId}
+    <div className="flex flex-col items-stretch gap-4 lg:flex-row">
+      <section
+        className="flex min-w-0 flex-1 flex-col items-stretch gap-3 lg:flex-row lg:items-start"
+        aria-label={t('roomSession.workspace')}
+      >
+        <div className="min-w-0 flex-1 space-y-4">
+          {stage === 'video' && enabledTools.includes('video') && (
+            <>
+              <RoomVideoStage
                 roomId={roomId}
-                onCodeChange={onSharedCodeChange}
-                onReady={onCodeReady}
+                video={video}
+                isAdmin={isAdmin}
+                queueEnabled={enabledTools.includes('queue')}
+                onAddVideo={onAddVideo}
+                onOpenQueue={onOpenVideoQueue}
               />
-            </Suspense>
-          </div>
-        )}
-        {openedStages.has('chats') && (
-          <div hidden={stage !== 'chats'}>
-            <RoomChatStage
-              roomId={roomId}
-              roomName={roomName}
-              branchId={branchId}
-              video={video}
-              sharedCode={sharedCode}
-              isCodeReady={isCodeReady}
-            />
-          </div>
+              {roomDescription && (
+                <p className="text-muted-foreground max-w-2xl text-sm leading-6">
+                  {roomDescription}
+                </p>
+              )}
+            </>
+          )}
+          {openedStages.has('whiteboard') && (
+            <div hidden={stage !== 'whiteboard'}>
+              <Card className="overflow-hidden rounded-2xl">
+                <CardHeader>
+                  <CardTitle className="text-base">{t('roomSession.whiteboard')}</CardTitle>
+                </CardHeader>
+                <CardContent className="p-3 sm:p-5">
+                  <Suspense
+                    fallback={
+                      <div className="text-muted-foreground grid h-48 place-items-center text-sm">
+                        {t('roomSession.loadingWhiteboard')}
+                      </div>
+                    }
+                  >
+                    <Whiteboard roomId={roomId} />
+                  </Suspense>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+          {openedStages.has('code') && (
+            <div hidden={stage !== 'code'}>
+              <Suspense
+                fallback={
+                  <div className="text-muted-foreground grid h-48 place-items-center text-sm">
+                    {t('roomSession.loadingCodeEditor')}
+                  </div>
+                }
+              >
+                <RoomCodeEditor
+                  key={roomId}
+                  roomId={roomId}
+                  onCodeChange={onSharedCodeChange}
+                  onReady={onCodeReady}
+                />
+              </Suspense>
+            </div>
+          )}
+        </div>
+        {!isSidePanelOpen && (
+          <div className="shrink-0 lg:sticky lg:top-4">{roomToolsNavigation}</div>
         )}
       </section>
-      <RoomWorkspacePanels
-        roomId={roomId}
-        videoId={video?.videoId ?? null}
-        participants={participants}
-        isAdmin={isAdmin}
-        activePanel={activePanel}
-        openedPanels={openedPanels}
-      />
+      {communicationPanel}
     </div>
   );
 }

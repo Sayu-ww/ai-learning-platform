@@ -1,13 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Wrench } from 'lucide-react';
 import { Button } from '@shared/ui';
 import type { RoomToolId } from '@units/room-tools';
+import { useTranslation } from 'react-i18next';
 import {
   getRoomToolGroups,
   type RoomPanel,
   type RoomStage,
 } from '../lib/room-tools-navigation.lib';
-import { RoomToolsMenu } from './room-tools-menu.component';
 
 export type { RoomPanel, RoomStage } from '../lib/room-tools-navigation.lib';
 
@@ -26,68 +24,38 @@ export function RoomToolsNavigation({
   onStageChange,
   onPanelToggle,
 }: Props) {
-  const [isOpen, setIsOpen] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const firstItemRef = useRef<HTMLButtonElement>(null);
-
-  const closeMenu = useCallback((returnFocus = false) => {
-    setIsOpen(false);
-    if (returnFocus) requestAnimationFrame(() => triggerRef.current?.focus());
-  }, []);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const frame = requestAnimationFrame(() => firstItemRef.current?.focus());
-    const handlePointerDown = (event: PointerEvent) => {
-      if (!(event.target instanceof Node)) return;
-      if (!menuRef.current?.contains(event.target) && !triggerRef.current?.contains(event.target)) {
-        closeMenu();
-      }
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') closeMenu(true);
-    };
-
-    document.addEventListener('pointerdown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      cancelAnimationFrame(frame);
-      document.removeEventListener('pointerdown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [closeMenu, isOpen]);
-
+  const { t } = useTranslation();
   const groups = getRoomToolGroups(stage, activePanel, onStageChange, onPanelToggle, enabledTools);
 
   return (
-    <nav aria-label="Room tools" className="relative">
-      <Button
-        ref={triggerRef}
-        type="button"
-        variant="outline"
-        aria-expanded={isOpen}
-        aria-controls="room-tools-menu"
-        aria-label="Open room tools"
-        onClick={() => setIsOpen((open) => !open)}
-        className="gap-2 rounded-xl"
-      >
-        <Wrench className="size-4" />
-        Tools
-        {(stage !== 'video' || activePanel) && (
-          <span className="bg-primary size-2 rounded-full" aria-hidden="true" />
-        )}
-      </Button>
-
-      {isOpen && (
-        <RoomToolsMenu
-          groups={groups}
-          menuRef={menuRef}
-          firstItemRef={firstItemRef}
-          onClose={closeMenu}
-        />
-      )}
+    <nav
+      aria-label={t('roomTools.navigation')}
+      className="flex max-w-full flex-row gap-2 overflow-x-auto lg:flex-col"
+    >
+      {groups.map((group) => (
+        <div key={group.label} role="group" aria-label={t(`roomTools.${group.label}`, group.label)}>
+          <div className="flex gap-2 lg:flex-col">
+            {group.items.map(({ id, label, Icon, isActive, onSelect }) => {
+              const accessibleLabel = t(`roomTools.${id}`, label);
+              return (
+                <Button
+                  key={id}
+                  type="button"
+                  size="icon"
+                  variant={isActive ? 'secondary' : 'ghost'}
+                  aria-label={accessibleLabel}
+                  aria-pressed={isActive}
+                  title={accessibleLabel}
+                  onClick={onSelect}
+                  className="shrink-0 rounded-xl"
+                >
+                  <Icon className="size-5" />
+                </Button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
     </nav>
   );
 }

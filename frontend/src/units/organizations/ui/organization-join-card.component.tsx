@@ -1,7 +1,4 @@
-import { useState } from 'react';
-import type { FormEvent } from 'react';
-import { Link } from 'react-router';
-import { useTranslation } from 'react-i18next';
+import { showToast } from '@shared/service/notifications/toast.service';
 import {
   Button,
   Card,
@@ -12,10 +9,13 @@ import {
   Input,
   Label,
 } from '@shared/ui';
-import { showToast } from '@shared/service/notifications/toast.service';
+import type { FormEvent } from 'react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { getOrganizationErrorMessage } from '../lib/get-organization-error-message.lib';
-import { useOrganizationActions } from '../service/organizations.query';
 import { useOrganizationWorkspaceStore } from '../service/organization-workspace.store';
+import { useOrganizationActions } from '../service/organizations.query';
 
 export function OrganizationJoinCard() {
   const { t } = useTranslation();
@@ -44,7 +44,10 @@ export function OrganizationJoinCard() {
   };
 
   const previewError = actions.previewJoin.isError
-    ? getOrganizationErrorMessage(actions.previewJoin.error, t('organizations.previewErrorFallback'))
+    ? getOrganizationErrorMessage(
+        actions.previewJoin.error,
+        t('organizations.previewErrorFallback'),
+      )
     : '';
   const joinError = actions.join.isError
     ? getOrganizationErrorMessage(actions.join.error, t('organizations.joinErrorFallback'))
@@ -69,8 +72,8 @@ export function OrganizationJoinCard() {
           </Link>
         </p>
         <form onSubmit={handlePreview} className="space-y-3">
-          <div className="space-y-2">
-            <Label htmlFor="organization-code">{t('organizations.codeLabel')}</Label>
+          <Label htmlFor="organization-code">{t('organizations.codeLabel')}</Label>
+          <div className="flex gap-2 space-y-2">
             <Input
               id="organization-code"
               value={code}
@@ -83,12 +86,12 @@ export function OrganizationJoinCard() {
               maxLength={32}
               required
             />
+            <Button type="submit" disabled={!code.trim() || actions.previewJoin.isPending}>
+              {actions.previewJoin.isPending
+                ? t('organizations.checkingCode')
+                : t('organizations.checkCode')}
+            </Button>
           </div>
-          <Button type="submit" disabled={!code.trim() || actions.previewJoin.isPending}>
-            {actions.previewJoin.isPending
-              ? t('organizations.checkingCode')
-              : t('organizations.checkCode')}
-          </Button>
         </form>
 
         {preview && (

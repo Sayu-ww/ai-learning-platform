@@ -59,17 +59,6 @@ export function RoomSessionContent({
         isLeaving={session.leavePending}
         onInvite={session.openInviteDialog}
         onLeave={() => void session.handleLeaveRoom()}
-        roomToolsNavigation={
-          enabledTools.length ? (
-            <RoomToolsNavigation
-              stage={stage}
-              activePanel={activePanel}
-              enabledTools={enabledTools}
-              onStageChange={onStageChange}
-              onPanelToggle={onPanelToggle}
-            />
-          ) : null
-        }
       />
       {session.leaveError && (
         <p role="alert" className="text-destructive text-sm">
@@ -96,6 +85,16 @@ export function RoomSessionContent({
           openedStages={openedStages}
           openedPanels={openedPanels}
           onOpenVideoQueue={onOpenVideoQueue}
+          onPanelToggle={onPanelToggle}
+          roomToolsNavigation={
+            <RoomToolsNavigation
+              stage={stage}
+              activePanel={activePanel}
+              enabledTools={enabledTools}
+              onStageChange={onStageChange}
+              onPanelToggle={onPanelToggle}
+            />
+          }
         />
       ) : (
         <Card>

@@ -23,12 +23,17 @@ export function RoomSession({ roomId }: Props) {
   const sharedCode = codeSnapshot.roomId === roomId ? codeSnapshot.code : '';
   const { role, enabledTools } = toolPolicy;
   const isRoomAdmin = session.isAdmin || role === 'admin' || role === 'teacher';
+  const canAccessQueue =
+    !session.isGuest && (role ? role !== 'student' : session.accountRole !== 'student');
+  const visibleTools = canAccessQueue
+    ? enabledTools
+    : enabledTools.filter((tool) => tool !== 'queue');
   const navigationState = getVisibleRoomNavigationState(
     stage,
     activePanel,
     openedStages,
     openedPanels,
-    enabledTools,
+    visibleTools,
   );
   const handleCodeChange = useCallback(
     (code: string) => setCodeSnapshot({ roomId, code }),
@@ -43,6 +48,7 @@ export function RoomSession({ roomId }: Props) {
   };
   const handlePanelToggle = (panel: RoomPanel) => {
     setOpenedPanels((current) => new Set(current).add(panel));
+    if (panel === 'room-chat' || panel === 'ai-chat') setStage('video');
     setActivePanel((current) => (current === panel ? null : panel));
   };
   const openVideoQueue = () => {
@@ -110,7 +116,7 @@ export function RoomSession({ roomId }: Props) {
       roomId={session.roomId}
       room={session.room}
       participants={session.participants}
-      enabledTools={enabledTools}
+      enabledTools={visibleTools}
       isAdmin={isRoomAdmin}
       stage={navigationState.stage ?? 'video'}
       activePanel={navigationState.activePanel}

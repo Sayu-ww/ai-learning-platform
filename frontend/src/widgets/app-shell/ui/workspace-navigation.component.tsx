@@ -1,16 +1,15 @@
+import { cn } from '@shared/lib';
+import { useActiveLearningSpace } from '@units/organizations';
 import {
   BookOpen,
   Building2,
   DoorOpen,
+  FileStack,
   FolderKanban,
   LayoutDashboard,
-  FileStack,
-  Users,
 } from 'lucide-react';
-import { Link, NavLink } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { cn } from '@shared/lib';
-import { useActiveLearningSpace } from '@units/organizations';
+import { Link, NavLink } from 'react-router';
 
 const navigation = [
   { to: '/dashboard', key: 'navigation.overview', icon: LayoutDashboard },
@@ -51,38 +50,21 @@ export function NavigationLinks({ onNavigate }: NavigationLinksProps) {
         </NavLink>
       ))}
       {activeSpace?.type === 'organization' && (
-        <>
-          <NavLink
-            to="/participants"
-            onClick={onNavigate}
-            className={({ isActive }) =>
-              cn(
-                'flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors',
-                isActive
-                  ? 'bg-accent text-accent-foreground'
-                  : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-              )
-            }
-          >
-            <Users className="size-4 shrink-0" />
-            {t('navigation.participants')}
-          </NavLink>
-          <NavLink
-            to="/org-files"
-            onClick={onNavigate}
-            className={({ isActive }) =>
-              cn(
-                'flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors',
-                isActive
-                  ? 'bg-accent text-accent-foreground'
-                  : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-              )
-            }
-          >
-            <FileStack className="size-4 shrink-0" />
-            {t('navigation.orgFiles')}
-          </NavLink>
-        </>
+        <NavLink
+          to="/org-files"
+          onClick={onNavigate}
+          className={({ isActive }) =>
+            cn(
+              'flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors',
+              isActive
+                ? 'bg-accent text-accent-foreground'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+            )
+          }
+        >
+          <FileStack className="size-4 shrink-0" />
+          {t('navigation.orgFiles')}
+        </NavLink>
       )}
     </nav>
   );

@@ -1,7 +1,7 @@
-import { Users } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@shared/ui';
 import type { RoomParticipantDetails } from '@units/rooms';
+import { Users } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   participants: RoomParticipantDetails[];
