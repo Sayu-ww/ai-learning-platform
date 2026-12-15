@@ -49,11 +49,9 @@ export default function AuthLayout({ children }: Props) {
       </div>
 
       <div className="grid min-h-screen lg:grid-cols-2">
-        <section className="bg-primary text-primary-foreground relative hidden flex-col justify-between overflow-hidden p-10 lg:flex xl:p-14">
-          <div className="absolute -right-24 -top-24 size-96 rounded-full bg-white/10" />
-          <div className="absolute -bottom-40 -left-20 size-96 rounded-full bg-white/10" />
+        <section className="auth-panel bg-primary text-primary-foreground relative hidden flex-col justify-between overflow-hidden p-10 lg:flex xl:p-14">
           <div className="relative flex items-center gap-3">
-            <span className="grid size-11 place-items-center rounded-2xl bg-white/15">
+            <span className="grid size-10 place-items-center rounded-xl bg-white/15">
               <BookOpen className="size-5" />
             </span>
             <span>
@@ -83,7 +81,7 @@ export default function AuthLayout({ children }: Props) {
         <section className="flex min-h-screen items-center justify-center px-4 py-20 sm:px-8">
           <div className="w-full max-w-md">
             <div className="mb-8 flex items-center justify-center gap-3 lg:hidden">
-              <span className="bg-primary text-primary-foreground grid size-10 place-items-center rounded-2xl">
+              <span className="bg-primary text-primary-foreground grid size-9 place-items-center rounded-xl">
                 <BookOpen className="size-5" />
               </span>
               <span className="text-lg font-bold tracking-tight">LearnTogether</span>

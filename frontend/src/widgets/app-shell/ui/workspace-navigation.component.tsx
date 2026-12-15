@@ -1,4 +1,5 @@
 import { cn } from '@shared/lib';
+import { AnimatedIcon } from '@shared/ui';
 import { useActiveLearningSpace } from '@units/organizations';
 import {
   BookOpen,
@@ -36,14 +37,14 @@ export function NavigationLinks({ onNavigate }: NavigationLinksProps) {
           onClick={onNavigate}
           className={({ isActive }) =>
             cn(
-              'flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors',
+              'workspace-nav-link flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors',
               isActive
                 ? 'bg-accent text-accent-foreground'
                 : 'text-muted-foreground hover:bg-muted hover:text-foreground',
             )
           }
         >
-          <Icon className="size-4 shrink-0" />
+          <AnimatedIcon icon={Icon} motion={to === '/rooms' ? 'turn' : 'lift'} />
           {to === '/courses' && activeSpace?.type === 'organization'
             ? t('navigation.topics')
             : t(key)}
@@ -55,14 +56,14 @@ export function NavigationLinks({ onNavigate }: NavigationLinksProps) {
           onClick={onNavigate}
           className={({ isActive }) =>
             cn(
-              'flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors',
+              'workspace-nav-link flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors',
               isActive
                 ? 'bg-accent text-accent-foreground'
                 : 'text-muted-foreground hover:bg-muted hover:text-foreground',
             )
           }
         >
-          <FileStack className="size-4 shrink-0" />
+          <AnimatedIcon icon={FileStack} motion="lift" />
           {t('navigation.orgFiles')}
         </NavLink>
       )}
@@ -75,12 +76,11 @@ export function Brand() {
 
   return (
     <Link to="/dashboard" className="flex items-center gap-3" aria-label={t('navigation.home')}>
-      <span className="bg-primary text-primary-foreground grid size-10 place-items-center rounded-2xl shadow-sm">
-        <BookOpen className="size-5" />
+      <span className="bg-primary text-primary-foreground grid size-9 place-items-center rounded-xl">
+        <AnimatedIcon icon={BookOpen} motion="turn" size={18} />
       </span>
-      <span className="min-w-0">
+      <span className="min-w-0 max-sm:hidden">
         <span className="block truncate text-sm font-bold tracking-tight">LearnTogether</span>
-        <span className="text-muted-foreground block text-xs">{t('navigation.tagline')}</span>
       </span>
     </Link>
   );

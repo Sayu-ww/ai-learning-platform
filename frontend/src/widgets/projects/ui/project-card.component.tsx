@@ -13,9 +13,9 @@ export function ProjectCard({ project }: Props) {
   return (
     <Link
       to={`/projects/${encodeURIComponent(project.id)}`}
-      className="focus-visible:ring-ring group rounded-2xl outline-none focus-visible:ring-2"
+      className="focus-visible:ring-ring group rounded-lg outline-none focus-visible:ring-2"
     >
-      <Card className="group-hover:border-primary/40 group-hover:bg-accent/30 h-full min-h-44 rounded-2xl transition-colors">
+      <Card className="group-hover:border-primary/40 group-hover:bg-accent/30 h-52 transition-colors">
         <CardContent className="flex h-full flex-col p-5">
           <div className="flex items-start justify-between gap-3">
             <span className="bg-accent text-accent-foreground grid size-11 place-items-center rounded-xl">

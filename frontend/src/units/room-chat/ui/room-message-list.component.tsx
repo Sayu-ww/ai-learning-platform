@@ -41,39 +41,40 @@ export function RoomMessageList({
   return (
     <>
       {messages.length ? (
-        messages.map((message) => {
+        messages.map((message, index) => {
           const isOwnMessage = message.senderId === userId;
+          const showSender =
+            !isOwnMessage && (index === 0 || messages[index - 1]?.senderId !== message.senderId);
           const senderName = message.sender.profile?.displayName || message.sender.email;
           return (
             <div
               key={message.id}
-              className={cn('flex flex-col gap-1', isOwnMessage ? 'items-end' : 'items-start')}
+              className={cn('flex flex-col', isOwnMessage ? 'items-end' : 'items-start')}
             >
               <div
                 className={cn(
-                  'max-w-full rounded-2xl px-3 py-2',
+                  'w-fit max-w-[88%] rounded-xl px-3 py-2',
                   isOwnMessage
                     ? 'bg-primary text-primary-foreground rounded-br-md'
                     : 'bg-muted text-foreground rounded-bl-md',
                 )}
               >
-                {!isOwnMessage && (
-                  <p className="mb-1 truncate text-xs font-semibold">{senderName}</p>
-                )}
+                {showSender && <p className="mb-1 truncate text-xs font-semibold">{senderName}</p>}
                 {message.content && (
-                  <p className="whitespace-pre-wrap wrap-break-word text-sm">{message.content}</p>
+                  <p className="wrap-break-word whitespace-pre-wrap text-sm">{message.content}</p>
                 )}
                 {message.attachments?.map(({ id, file }) =>
                   file ? (
                     <FileAttachment key={id} file={file} roomId={message.roomId} compact />
                   ) : null,
                 )}
+                <time className="text-muted-foreground mt-1 block text-right text-xs">
+                  {new Intl.DateTimeFormat(undefined, {
+                    hour: 'numeric',
+                    minute: '2-digit',
+                  }).format(new Date(message.createdAt))}
+                </time>
               </div>
-              <time className="text-muted-foreground px-1 text-xs">
-                {new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(
-                  new Date(message.createdAt),
-                )}
-              </time>
             </div>
           );
         })

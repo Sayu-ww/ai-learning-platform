@@ -6,7 +6,11 @@ import { useCurrentUserQuery, useUpdateProfileMutation } from '@units/auth';
 
 type Language = 'en' | 'ru';
 
-export function LanguageSwitcher() {
+type LanguageSwitcherProps = {
+  placement?: 'header' | 'sidebar';
+};
+
+export function LanguageSwitcher({ placement = 'header' }: LanguageSwitcherProps) {
   const { i18n, t } = useTranslation();
   const accountQuery = useCurrentUserQuery();
   const updateProfile = useUpdateProfileMutation();
@@ -49,10 +53,15 @@ export function LanguageSwitcher() {
       >
         <SelectTrigger
           aria-label={t('navigation.language')}
-          className="h-9 w-max border border-border px-2 shadow-none"
+          title={t('navigation.language')}
+          className={
+            placement === 'sidebar'
+              ? 'h-9 w-full border border-border px-3 shadow-none'
+              : 'h-9 w-9 border border-border p-0 shadow-none sm:h-9 sm:w-max sm:px-2'
+          }
         >
-          <Languages aria-hidden="true" className="size-4" />
-          <SelectValue />
+          <Languages aria-hidden="true" className="size-4 shrink-0" />
+          <SelectValue className={placement === 'sidebar' ? '' : 'hidden sm:block'} />
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="en">English</SelectItem>

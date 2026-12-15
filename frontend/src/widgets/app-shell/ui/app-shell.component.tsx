@@ -1,10 +1,18 @@
 import { useState } from 'react';
-import { LogOut, Menu, UserRound } from 'lucide-react';
+import { LogOut, Menu, UserRound, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, Outlet } from 'react-router';
 import { useAuthStore, useLogout } from '@units/auth';
 import { WorkspaceSwitcher } from '@units/organizations';
-import { Button, Sheet, SheetContent, SheetTitle, SheetTrigger, ThemeToggle } from '@shared/ui';
+import {
+  AnimatedIcon,
+  Button,
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+  ThemeToggle,
+} from '@shared/ui';
 import { LanguageSwitcher } from './language-switcher.component';
 import { Brand, NavigationLinks } from './workspace-navigation.component';
 
@@ -16,22 +24,17 @@ export default function AppShell() {
 
   return (
     <div className="bg-background min-h-screen lg:flex">
-      <aside className="bg-card sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r px-5 py-6 lg:flex">
+      <aside className="bg-card sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r px-3 py-5 lg:flex">
         <Brand />
-        <p className="text-muted-foreground mb-3 mt-10 px-3 text-xs font-semibold uppercase tracking-wider">
-          {t('navigation.workspace')}
-        </p>
-        <NavigationLinks />
-
-        <div className="bg-muted/50 mt-auto rounded-2xl border p-4">
-          <p className="text-sm font-semibold">{t('navigation.makeTimeToLearn')}</p>
-          <p className="text-muted-foreground mt-1 text-xs leading-5">{t('navigation.pickRoom')}</p>
+        <div className="min-h-0 flex-1 overflow-y-auto py-6">
+          <NavigationLinks />
         </div>
+        <SidebarPreferences />
       </aside>
 
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
-        <header className="bg-background/90 sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b px-4 backdrop-blur sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
+        <header className="bg-background/90 sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b px-4 backdrop-blur sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-1 sm:gap-3">
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <SheetTrigger asChild>
                 <Button
@@ -41,34 +44,40 @@ export default function AppShell() {
                   className="rounded-xl lg:hidden"
                   aria-label={t('navigation.openNavigation')}
                 >
-                  <Menu className="size-5" />
+                  {menuOpen ? (
+                    <AnimatedIcon icon={X} motion="turn" size={20} />
+                  ) : (
+                    <AnimatedIcon icon={Menu} motion="toggle" size={20} />
+                  )}
                 </Button>
               </SheetTrigger>
-              <SheetContent>
+              <SheetContent className="gap-0">
                 <SheetTitle className="mb-8 pr-10">
                   <Brand />
                 </SheetTitle>
-                <NavigationLinks onNavigate={() => setMenuOpen(false)} />
+                <div className="min-h-0 flex-1 overflow-y-auto">
+                  <NavigationLinks onNavigate={() => setMenuOpen(false)} />
+                </div>
+                <div className="mt-4">
+                  <SidebarPreferences />
+                </div>
               </SheetContent>
             </Sheet>
-            <div className="lg:hidden">
+            <div className="min-w-0 lg:hidden">
               <Brand />
             </div>
-            <WorkspaceSwitcher />
           </div>
 
-          <div className="flex items-center gap-1 sm:gap-3">
-            <LanguageSwitcher />
+          <div className="flex shrink-0 items-center gap-0 sm:gap-3">
             <ThemeToggle />
             <Link
               to="/profile"
-              className="hover:bg-muted hidden items-center gap-2 rounded-xl px-2 py-1.5 text-sm sm:flex"
+              aria-label={t('navigation.profile')}
+              title={user?.isGuest ? t('navigation.guestLearner') : user?.email ?? t('navigation.profile')}
+              className="hover:bg-muted grid size-10 place-items-center rounded-xl"
             >
               <span className="bg-accent text-accent-foreground grid size-8 place-items-center rounded-full">
-                <UserRound className="size-4" />
-              </span>
-              <span className="text-muted-foreground max-w-40 truncate">
-                {user?.isGuest ? t('navigation.guestLearner') : user?.email}
+                <AnimatedIcon icon={UserRound} motion="lift" />
               </span>
             </Link>
             <Button
@@ -81,7 +90,7 @@ export default function AppShell() {
               onClick={() => logout.mutate()}
               className="text-muted-foreground rounded-xl"
             >
-              <LogOut className="size-4" />
+              <AnimatedIcon icon={LogOut} motion="nudge" />
             </Button>
           </div>
         </header>
@@ -92,6 +101,15 @@ export default function AppShell() {
           </div>
         </main>
       </div>
+    </div>
+  );
+}
+
+function SidebarPreferences() {
+  return (
+    <div className="grid gap-3 border-t pt-4">
+      <WorkspaceSwitcher />
+      <LanguageSwitcher placement="sidebar" />
     </div>
   );
 }

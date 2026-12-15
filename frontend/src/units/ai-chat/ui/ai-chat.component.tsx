@@ -60,7 +60,7 @@ export default function AIChat({
     );
 
   return (
-    <Card className={cn('h-136 flex min-h-80 flex-col rounded-2xl', className)}>
+    <Card className={cn('flex min-h-0 flex-col rounded-2xl', className)}>
       <AIChatHeader
         organizationManaged={managed}
         accessMode={accessMode}
@@ -107,6 +107,7 @@ export default function AIChat({
           attachmentError={chat.attachmentError}
           roomName={roomName}
           hasVideo={Boolean(video)}
+          showQuickPrompts={chat.messages.length === 0}
           onChange={chat.setInput}
           onFilesSelected={chat.addFiles}
           onPasteFiles={chat.addFiles}

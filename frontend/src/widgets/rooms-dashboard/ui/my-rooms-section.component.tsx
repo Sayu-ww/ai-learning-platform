@@ -23,7 +23,7 @@ export function MyRoomsSection({
   return (
     <section aria-labelledby="my-rooms-heading" className="space-y-4">
       <div className="flex items-center justify-between gap-4">
-        <h2 id="my-rooms-heading" className="text-lg font-semibold">
+        <h2 id="my-rooms-heading" className="text-base font-semibold">
           Your rooms
         </h2>
         <span className="text-muted-foreground text-sm">{rooms.length} rooms</span>
@@ -35,18 +35,17 @@ export function MyRoomsSection({
           </CardContent>
         </Card>
       ) : rooms.length || canCreate ? (
-        <div className="grid max-h-[42rem] gap-4 overflow-y-auto pr-2 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {canCreate && (
             <button
               type="button"
               onClick={onCreate}
-              className="border-border bg-card hover:border-primary/50 hover:bg-accent/30 focus-visible:ring-ring flex min-h-44 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed p-5 text-center outline-none transition-colors focus-visible:ring-2"
+              className="border-border bg-card hover:border-primary/50 hover:bg-accent/30 focus-visible:ring-ring flex h-52 flex-col items-center justify-center gap-3 rounded-lg border border-dashed p-4 text-center outline-none transition-colors focus-visible:ring-2"
             >
               <span className="bg-accent text-accent-foreground grid size-11 place-items-center rounded-xl">
                 <Plus className="size-5" />
               </span>
               <span className="font-semibold">Create a study room</span>
-              <span className="text-muted-foreground text-sm">Start learning together</span>
             </button>
           )}
           {rooms.map((room) => (
@@ -63,18 +62,18 @@ export function MyRoomsSection({
         </div>
       ) : (
         <Card className="rounded-2xl border-dashed">
-          <CardContent className="flex flex-col items-center px-6 py-10 text-center">
-            <span className="bg-accent text-accent-foreground grid size-12 place-items-center rounded-2xl">
-              <DoorOpen className="size-5" />
+          <CardContent className="flex flex-col items-center px-5 py-8 text-center">
+            <span className="bg-accent text-accent-foreground grid size-10 place-items-center rounded-xl">
+              <DoorOpen className="size-4" />
             </span>
-            <h3 className="mt-4 font-semibold">
+            <h3 className="mt-3 text-sm font-semibold">
               {searchTerm.trim()
                 ? 'No rooms match your search'
                 : canCreate
                   ? 'Your first room is waiting'
                   : 'No rooms in this branch yet'}
             </h3>
-            <p className="text-muted-foreground mt-2 max-w-sm text-sm leading-6">
+            <p className="text-muted-foreground mt-1 max-w-sm text-sm leading-5">
               {searchTerm.trim()
                 ? 'Try another room name or description.'
                 : canCreate

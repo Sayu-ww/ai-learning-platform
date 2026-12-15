@@ -1,4 +1,4 @@
-import { Button } from '@shared/ui';
+import { AnimatedIcon, Button } from '@shared/ui';
 import { AIChat } from '@units/ai-chat';
 import { RoomChat } from '@units/room-chat';
 import type { RoomToolId } from '@units/room-tools';
@@ -96,7 +96,7 @@ export function RoomCommunicationPanel({
     <aside
       aria-label={t('roomTools.communication')}
       hidden={!isVisible}
-      className="bg-background lg:h-158 flex min-h-0 w-full shrink-0 flex-col rounded-xl border lg:w-80"
+      className="bg-background flex h-[min(54dvh,32rem)] min-h-72 w-full min-w-0 shrink-0 flex-col rounded-xl border xl:h-full xl:min-h-0 xl:w-80"
     >
       <header className="flex items-center gap-1 border-b p-2">
         <div
@@ -119,7 +119,11 @@ export function RoomCommunicationPanel({
               }}
               className="text-muted-foreground aria-selected:text-foreground hover:bg-muted inline-flex min-w-0 flex-1 items-center justify-center gap-1 rounded-lg px-1 py-2 text-xs aria-selected:font-medium sm:gap-2 sm:px-2 sm:text-sm"
             >
-              <Icon className="size-4 shrink-0 justify-center" />
+              <AnimatedIcon
+                icon={Icon}
+                motion={id === 'voice' ? 'toggle' : 'press'}
+                className="shrink-0"
+              />
             </button>
           ))}
         </div>
@@ -130,7 +134,7 @@ export function RoomCommunicationPanel({
           aria-label={t('roomTools.closeCommunication')}
           onClick={() => activePanel && onPanelToggle(activePanel)}
         >
-          <X className="size-4" />
+          <AnimatedIcon icon={X} motion="turn" />
         </Button>
       </header>
       <div

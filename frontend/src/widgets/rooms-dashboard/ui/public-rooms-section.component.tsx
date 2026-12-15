@@ -26,13 +26,11 @@ export function PublicRoomsSection({
 
   return (
     <section aria-labelledby="public-rooms-heading" className="space-y-4">
-      <div>
-        <h2 id="public-rooms-heading" className="text-lg font-semibold">
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="public-rooms-heading" className="text-base font-semibold">
           Discover public rooms
         </h2>
-        <p className="text-muted-foreground mt-1 text-sm">
-          Open spaces where you can meet other learners.
-        </p>
+        {rooms.length > 0 && <span className="text-muted-foreground text-sm">{rooms.length}</span>}
       </div>
       {isLoading ? (
         <Card>
@@ -41,7 +39,7 @@ export function PublicRoomsSection({
           </CardContent>
         </Card>
       ) : rooms.length ? (
-        <div className="grid max-h-[42rem] gap-4 overflow-y-auto pr-2 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {rooms.map((room) => {
             const isMember = myRooms.some((myRoom) => myRoom.id === room.id);
             return (

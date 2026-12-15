@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { cn } from '@shared/lib';
 import { Card, CardContent, CardHeader, CardTitle } from '@shared/ui';
 import type { RoomParticipantDetails } from '@units/rooms';
 import type { RoomVideoResponse } from '@units/video-sync';
@@ -94,12 +95,15 @@ export function RoomWorkspace({
   ) : null;
 
   return (
-    <div className="flex flex-col items-stretch gap-4 lg:flex-row">
+    <div className="flex flex-col items-stretch gap-4 xl:grid xl:h-[min(72dvh,42rem)] xl:min-h-[28rem] xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-stretch">
       <section
-        className="flex min-w-0 flex-1 flex-col items-stretch gap-3 lg:flex-row lg:items-start"
+        className={cn(
+          'flex min-w-0 flex-col items-stretch gap-3 xl:min-h-0 xl:flex-row xl:items-start',
+          isSidePanelOpen ? 'xl:col-span-1' : 'xl:col-span-2',
+        )}
         aria-label={t('roomSession.workspace')}
       >
-        <div className="min-w-0 flex-1 space-y-4">
+        <div className="min-w-0 flex-1 space-y-4 xl:min-h-0">
           {stage === 'video' && enabledTools.includes('video') && (
             <>
               <RoomVideoStage
@@ -110,7 +114,7 @@ export function RoomWorkspace({
                 onAddVideo={onAddVideo}
                 onOpenQueue={onOpenVideoQueue}
               />
-              {roomDescription && (
+              {roomDescription && !isSidePanelOpen && (
                 <p className="text-muted-foreground max-w-2xl text-sm leading-6">
                   {roomDescription}
                 </p>
@@ -157,7 +161,7 @@ export function RoomWorkspace({
           )}
         </div>
         {!isSidePanelOpen && (
-          <div className="shrink-0 lg:sticky lg:top-4">{roomToolsNavigation}</div>
+          <div className="shrink-0 xl:sticky xl:top-4">{roomToolsNavigation}</div>
         )}
       </section>
       {communicationPanel}

@@ -1,6 +1,7 @@
 import { Moon, Sun } from 'lucide-react';
 import { Button } from '@shared/ui/button.component';
 import { useTheme } from '@shared/service/theme';
+import { AnimatedIcon } from './animated-icon.component';
 
 export function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
@@ -14,9 +15,9 @@ export function ThemeToggle() {
       aria-label={`Switch to ${isDark ? 'light' : 'dark'} theme`}
       title={`Switch to ${isDark ? 'light' : 'dark'} theme`}
       onClick={toggleTheme}
-      className="text-muted-foreground shrink-0 rounded-xl"
+      className="text-muted-foreground shrink-0 rounded-lg"
     >
-      {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+      <AnimatedIcon icon={isDark ? Sun : Moon} motion="turn" />
     </Button>
   );
 }

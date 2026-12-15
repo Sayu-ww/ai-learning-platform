@@ -9,6 +9,7 @@ import {
   DialogContent,
   DialogDescription,
   DialogTitle,
+  PageHeader,
 } from '@shared/ui';
 import { getOrganizationErrorMessage } from '../lib/get-organization-error-message.lib';
 import { useOrganizationSpacesQuery } from '../service/organizations.query';
@@ -46,13 +47,11 @@ export function OrganizationManagement() {
 
   return (
     <div className="space-y-8">
-      <header>
-        <p className="text-primary text-sm font-medium">{t('organizations.pageEyebrow')}</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight">
-          {t('organizations.pageTitle')}
-        </h1>
-        <p className="text-muted-foreground mt-2 text-sm">{t('organizations.pageDescription')}</p>
-      </header>
+      <PageHeader
+        eyebrow={t('organizations.pageEyebrow')}
+        title={t('organizations.pageTitle')}
+        description={t('organizations.pageDescription')}
+      />
 
       {spacesQuery.isError && (
         <p role="alert" className="text-destructive text-sm">

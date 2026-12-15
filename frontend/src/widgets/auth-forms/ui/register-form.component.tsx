@@ -30,12 +30,19 @@ export function RegisterForm() {
     register.mutate({ email, password, displayName }, { onSuccess: () => navigate('/dashboard') });
   };
 
-  const errorMessage = isAxiosError(register.error)
-    ? String(register.error.response?.data?.message ?? t('auth.registrationFailed'))
-    : t('auth.registrationFailed');
+  const responseMessage = isAxiosError(register.error)
+    ? register.error.response?.data?.message
+    : undefined;
+  const errorMessage = Array.isArray(responseMessage)
+    ? responseMessage.join(' ')
+    : typeof responseMessage === 'string' && responseMessage.length > 0
+      ? responseMessage
+      : isAxiosError(register.error) && !register.error.response
+        ? t('auth.registrationConnectionFailed')
+        : t('auth.registrationFailed');
 
   return (
-    <Card className="border-border/70 shadow-foreground/5 shadow-xl">
+    <Card className="border-border/70">
       <CardHeader className="space-y-2 pb-5">
         <CardTitle className="text-2xl font-semibold tracking-tight">{t('auth.createAccount')}</CardTitle>
         <CardDescription>{t('auth.registerDescription')}</CardDescription>
@@ -51,6 +58,8 @@ export function RegisterForm() {
               placeholder={t('auth.namePlaceholder')}
               autoComplete="name"
               required
+              minLength={2}
+              maxLength={100}
               value={displayName}
               onChange={(event) => setDisplayName(event.target.value)}
             />

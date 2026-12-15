@@ -7,7 +7,7 @@ COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 RUN pnpm install --frozen-lockfile
 
 COPY . .
-ARG VITE_API_URL=http://localhost:3000/api
+ARG VITE_API_URL=/api
 ARG VITE_WS_URL=ws://localhost:3000
 ENV VITE_API_URL=$VITE_API_URL
 ENV VITE_WS_URL=$VITE_WS_URL

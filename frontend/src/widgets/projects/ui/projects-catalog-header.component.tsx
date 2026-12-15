@@ -1,18 +1,34 @@
-import { FolderKanban } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Input, PageHeader } from '@shared/ui';
 
-export function ProjectsCatalogHeader() {
+interface Props {
+  search: string;
+  onSearchChange: (value: string) => void;
+}
+
+export function ProjectsCatalogHeader({ search, onSearchChange }: Props) {
   const { t } = useTranslation();
   return (
-    <header>
-      <p className="text-primary text-sm font-medium">{t('projectsPage.eyebrow')}</p>
-      <h1 className="mt-1 flex items-center gap-2 text-3xl font-semibold tracking-tight">
-        <FolderKanban className="size-7" />
-        {t('projectsPage.title')}
-      </h1>
-      <p className="text-muted-foreground mt-2 max-w-2xl text-sm leading-6">
-        {t('projectsPage.description')}
-      </p>
-    </header>
+    <PageHeader
+      eyebrow={t('projectsPage.eyebrow')}
+      title={t('projectsPage.title')}
+      description={t('projectsPage.description')}
+      actions={
+        <div className="relative w-full sm:max-w-sm">
+          <label htmlFor="project-search" className="sr-only">
+            {t('projectsPage.searchLabel')}
+          </label>
+          <Search className="text-muted-foreground pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2" />
+          <Input
+            id="project-search"
+            value={search}
+            onChange={(event) => onSearchChange(event.target.value)}
+            placeholder={t('projectsPage.searchPlaceholder')}
+            className="pl-10"
+          />
+        </div>
+      }
+    />
   );
 }

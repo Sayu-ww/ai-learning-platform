@@ -29,13 +29,13 @@ export function LoginForm() {
   };
 
   return (
-    <Card className="border-border/70 shadow-foreground/5 shadow-xl">
-      <CardHeader className="space-y-2 pb-5">
+    <Card className="border-border/70">
+      <CardHeader className="space-y-2 pb-4">
         <CardTitle className="text-2xl font-semibold tracking-tight">{t('auth.welcomeBack')}</CardTitle>
         <CardDescription>{t('auth.loginDescription')}</CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="email">{t('auth.emailAddress')}</Label>
             <Input
@@ -79,7 +79,7 @@ export function LoginForm() {
           </Button>
         </form>
       </CardContent>
-      <CardFooter className="justify-center border-t px-6 py-5">
+      <CardFooter className="justify-center border-t px-4 py-4">
         <div className="text-muted-foreground flex flex-col items-center gap-2 text-sm">
           <p>
             {t('auth.newToLearnTogether')}{' '}

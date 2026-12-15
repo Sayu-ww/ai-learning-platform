@@ -10,7 +10,7 @@ import {
   type StoredFile,
 } from '@units/files';
 import { useAuthStore } from '@units/auth';
-import { Button, Card, CardContent } from '@shared/ui';
+import { Button, Card, CardContent, PageHeader } from '@shared/ui';
 
 export function OrgFiles() {
   const { t } = useTranslation();
@@ -34,42 +34,59 @@ export function OrgFiles() {
   };
 
   if (isLoadingSpace) {
-    return <p role="status" className="text-muted-foreground text-sm">{t('organizationFiles.loadingOrganization')}</p>;
+    return (
+      <div className="space-y-8">
+        <PageHeader
+          title={t('organizationFiles.title')}
+          description={t('organizationFiles.description')}
+        />
+        <p role="status" className="text-muted-foreground text-sm">
+          {t('organizationFiles.loadingOrganization')}
+        </p>
+      </div>
+    );
   }
   if (!isOrganization || !branchId || !branchName) {
     return (
-      <Card>
-        <CardContent className="text-muted-foreground p-6 text-sm">
-          {t('organizationFiles.selectBranch')}
-        </CardContent>
-      </Card>
+      <div className="space-y-8">
+        <PageHeader
+          title={t('organizationFiles.title')}
+          description={t('organizationFiles.description')}
+        />
+        <Card>
+          <CardContent className="text-muted-foreground p-6 text-sm">
+            {t('organizationFiles.selectBranch')}
+          </CardContent>
+        </Card>
+      </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-primary text-sm font-medium">{activeSpace.organization.name}</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight">{t('organizationFiles.title')}</h1>
-          <p className="text-muted-foreground mt-2 text-sm">
-            {t('organizationFiles.branchFiles', { branch: branchName })}
-          </p>
-        </div>
-        <label className="bg-primary text-primary-foreground inline-flex min-h-11 cursor-pointer items-center rounded-xl px-4 text-sm font-semibold">
-          {upload.isPending ? t('organizationFiles.uploading') : t('organizationFiles.upload')}
-          <input
-            type="file"
-            className="sr-only"
-            disabled={upload.isPending}
-            onChange={(event) => {
-              handleUpload(event.currentTarget.files?.[0]);
-              event.currentTarget.value = '';
-            }}
-          />
-        </label>
-      </header>
-      {uploadError && <p role="alert" className="text-destructive text-sm">{t('organizationFiles.uploadError')}</p>}
+    <div className="space-y-8">
+      <PageHeader
+        title={t('organizationFiles.title')}
+        description={`${activeSpace.organization.name} · ${t('organizationFiles.branchFiles', { branch: branchName })}`}
+        actions={
+          <label className="bg-primary text-primary-foreground inline-flex min-h-10 cursor-pointer items-center rounded-md px-4 text-sm font-semibold">
+            {upload.isPending ? t('organizationFiles.uploading') : t('organizationFiles.upload')}
+            <input
+              type="file"
+              className="sr-only"
+              disabled={upload.isPending}
+              onChange={(event) => {
+                handleUpload(event.currentTarget.files?.[0]);
+                event.currentTarget.value = '';
+              }}
+            />
+          </label>
+        }
+      />
+      {uploadError && (
+        <p role="alert" className="text-destructive text-sm">
+          {t('organizationFiles.uploadError')}
+        </p>
+      )}
       {filesQuery.isError && (
         <p role="alert" className="text-destructive text-sm">
           {t('organizationFiles.loadError')}
@@ -81,11 +98,13 @@ export function OrgFiles() {
         </p>
       )}
       {filesQuery.isLoading ? (
-        <p role="status" className="text-muted-foreground text-sm">{t('organizationFiles.loading')}</p>
+        <p role="status" className="text-muted-foreground text-sm">
+          {t('organizationFiles.loading')}
+        </p>
       ) : files.length ? (
-        <div className="max-h-56 space-y-3 overflow-y-auto pr-2">
+        <div className="space-y-2">
           {files.map((file) => (
-            <Card key={file.id} className="rounded-2xl">
+            <Card key={file.id}>
               <CardContent className="flex items-center justify-between gap-4 p-4">
                 <FileAttachment file={file} compact />
                 {canDelete(file) && (

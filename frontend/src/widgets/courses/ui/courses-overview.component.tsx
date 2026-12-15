@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Search } from 'lucide-react';
-import { Input } from '@shared/ui';
+import { Input, PageHeader } from '@shared/ui';
 import { useCoursesQuery } from '@units/courses';
 import { useActiveLearningSpace } from '@units/organizations';
 import { CourseCreateForm } from './course-create-form.component';
@@ -43,27 +43,12 @@ export function CoursesOverview() {
 
   return (
     <div className="space-y-8">
-      <header>
-        <p className="text-primary text-sm font-medium">{t('courseOverview.eyebrow')}</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight">{pageTitle}</h1>
-        <p className="text-muted-foreground mt-2 max-w-2xl text-sm leading-6">
-          {t('courseOverview.description')}
-        </p>
-      </header>
-
-      {(spacesQuery.isError || coursesQuery.isError) && (
-        <p role="alert" className="text-destructive text-sm">
-          {t('courseOverview.loadError')}
-        </p>
-      )}
-      {(spacesQuery.isLoading || coursesQuery.isLoading) && (
-        <p role="status" className="text-muted-foreground text-sm">
-          {t('courseOverview.loading')}
-        </p>
-      )}
-      {!spacesQuery.isLoading && !spacesQuery.isError && (
-        <div className="space-y-6">
-          <div className="relative max-w-xl">
+      <PageHeader
+        eyebrow={t('courseOverview.eyebrow')}
+        title={pageTitle}
+        description={t('courseOverview.description')}
+        actions={
+          <div className="relative w-full sm:max-w-sm">
             <label htmlFor="course-search" className="sr-only">
               {t('courseOverview.searchLabel')}
             </label>
@@ -76,13 +61,28 @@ export function CoursesOverview() {
               className="pl-10"
             />
           </div>
+        }
+      />
+
+      {(spacesQuery.isError || coursesQuery.isError) && (
+        <p role="alert" className="text-destructive text-sm">
+          {t('courseOverview.loadError')}
+        </p>
+      )}
+      {(spacesQuery.isLoading || coursesQuery.isLoading) && (
+        <p role="status" className="text-muted-foreground text-sm">
+          {t('courseOverview.loading')}
+        </p>
+      )}
+      {!spacesQuery.isLoading && !spacesQuery.isError && (
+        <div className="space-y-5">
           <CourseList
             courses={visibleCourses}
             selectedId={selectedCourseId}
             onSelect={setSelectedId}
             onCreate={canCreate ? () => setIsCreateOpen(true) : undefined}
           />
-          <main>
+          <section aria-label={pageTitle}>
             {selectedCourseId ? (
               <CourseDetail
                 courseId={selectedCourseId}
@@ -93,7 +93,7 @@ export function CoursesOverview() {
                 {search.trim() ? t('courseOverview.noResults') : t('courseOverview.empty')}
               </p>
             )}
-          </main>
+          </section>
           {canCreate && (
             <CourseCreateForm
               open={isCreateOpen}

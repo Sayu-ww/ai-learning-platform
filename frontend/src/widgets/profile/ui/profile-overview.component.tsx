@@ -14,27 +14,23 @@ export function ProfileOverview() {
   const name = account?.profile?.displayName || account?.user?.email?.split('@')[0] || t('profile.learner');
 
   return (
-    <div className="space-y-8">
-      <header>
-        <p className="text-primary text-sm font-medium">{t('profile.eyebrow')}</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight">{t('profile.title')}</h1>
-        <p className="text-muted-foreground mt-2 text-sm leading-6">
-          {t('profile.description')}
-        </p>
+    <div className="space-y-6">
+      <header className="border-b pb-4">
+        <h1 className="text-2xl font-semibold tracking-tight">{t('profile.title')}</h1>
       </header>
 
-      <Card className="max-w-3xl rounded-3xl">
-        <CardHeader className="flex-row items-center justify-between gap-4 border-b p-5 sm:p-7">
+      <Card className="max-w-3xl">
+        <CardHeader className="flex-row items-center justify-between gap-4 border-b p-4">
           <div className="flex items-center gap-4">
-            <span className="bg-accent text-accent-foreground grid size-14 shrink-0 place-items-center rounded-2xl">
+            <span className="bg-accent text-accent-foreground grid size-11 shrink-0 place-items-center rounded-xl">
               {account?.profile?.avatarUrl ? (
                 <img
                   src={account.profile.avatarUrl}
                   alt=""
-                  className="size-14 rounded-2xl object-cover"
+                  className="size-11 rounded-xl object-cover"
                 />
               ) : (
-                <UserRound className="size-6" />
+                <UserRound className="size-5" />
               )}
             </span>
             <div className="min-w-0">
@@ -65,7 +61,7 @@ export function ProfileOverview() {
             onSuccess={() => setIsEditing(false)}
           />
         ) : (
-          <CardContent className="grid gap-5 p-5 sm:grid-cols-2 sm:p-7">
+          <CardContent className="grid gap-4 p-4 sm:grid-cols-2">
             <div className="flex min-w-0 items-start gap-3">
               <Mail className="text-muted-foreground mt-0.5 size-4 shrink-0" />
               <div className="min-w-0">

@@ -51,7 +51,7 @@ export function OrganizationList({
         <button
           type="button"
           onClick={onCreate}
-          className="border-border bg-card hover:border-primary/50 hover:bg-accent/30 focus-visible:ring-ring flex min-h-44 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed p-5 text-center outline-none transition-colors focus-visible:ring-2"
+          className="border-border bg-card hover:border-primary/50 hover:bg-accent/30 focus-visible:ring-ring flex h-52 flex-col items-center justify-center gap-4 rounded-lg border border-dashed p-5 text-center outline-none transition-colors focus-visible:ring-2"
         >
           <span className="bg-accent text-accent-foreground grid size-11 place-items-center rounded-xl">
             <Plus className="size-5" />
@@ -64,7 +64,7 @@ export function OrganizationList({
         <button
           type="button"
           onClick={onJoin}
-          className="border-border bg-card hover:border-primary/50 hover:bg-accent/30 focus-visible:ring-ring flex min-h-44 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed p-5 text-center outline-none transition-colors focus-visible:ring-2"
+          className="border-border bg-card hover:border-primary/50 hover:bg-accent/30 focus-visible:ring-ring flex h-52 flex-col items-center justify-center gap-4 rounded-lg border border-dashed p-5 text-center outline-none transition-colors focus-visible:ring-2"
         >
           <span className="bg-accent text-accent-foreground grid size-11 place-items-center rounded-xl">
             <KeyRound className="size-5" />
@@ -80,7 +80,7 @@ export function OrganizationList({
             type="button"
             aria-pressed={selectedId === organization.id}
             onClick={() => onSelect(organization.id)}
-            className={`bg-card hover:border-primary/40 hover:bg-accent/30 focus-visible:ring-ring flex min-h-44 flex-col items-start gap-3 rounded-2xl border p-5 text-left outline-none transition-colors focus-visible:ring-2 ${
+            className={`bg-card hover:border-primary/40 hover:bg-accent/30 focus-visible:ring-ring flex h-52 flex-col items-start gap-4 rounded-lg border p-5 text-left outline-none transition-colors focus-visible:ring-2 ${
               selectedId === organization.id ? 'border-primary/50 bg-accent/30' : 'border-border'
             }`}
           >

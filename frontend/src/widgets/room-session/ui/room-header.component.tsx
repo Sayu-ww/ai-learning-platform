@@ -30,7 +30,7 @@ export function RoomHeader({
   const updateRoom = useUpdateRoomMutation();
 
   return (
-    <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <header className="flex flex-col justify-between gap-3 border-b pb-4 sm:flex-row sm:items-center">
       <div className="min-w-0">
         <Link
           to="/rooms"
@@ -43,36 +43,36 @@ export function RoomHeader({
           <h1 className="max-w-full truncate text-2xl font-semibold tracking-tight sm:text-3xl">
             {room.name}
           </h1>
-          <span className="bg-accent text-accent-foreground rounded-full px-3 py-1 text-xs font-medium">
+          <span className="bg-accent text-accent-foreground rounded-md px-2 py-1 text-xs font-medium">
             {role}
           </span>
           {isConnecting && (
-            <span className="bg-muted text-muted-foreground inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs">
-              <span className="inline-block size-2 animate-pulse rounded-full bg-current" />
+            <span className="bg-muted text-muted-foreground inline-flex items-center gap-2 rounded-md px-2 py-1 text-xs">
+              <span className="bg-warning inline-block size-2 rounded-full" />
               Connecting...
             </span>
           )}
           {!isConnecting && isConnected && (
-            <span className="inline-flex items-center gap-2 rounded-full bg-green-500/10 px-3 py-1 text-xs text-green-600 dark:text-green-400">
-              <span className="inline-block size-2 rounded-full bg-current" />
+            <span className="text-success inline-flex items-center gap-2 rounded-md bg-success/10 px-2 py-1 text-xs">
+              <span className="bg-success inline-block size-2 rounded-full" />
               Connected
             </span>
           )}
         </div>
       </div>
       <div className="flex gap-2">
-        <span className="text-muted-foreground inline-flex items-center gap-2 text-sm">
+        <span className="text-muted-foreground inline-flex items-center gap-2 text-xs">
           <Users className="size-4" />
           {participantCount} {participantCount === 1 ? 'participant' : 'participants'}
         </span>
         {isAdmin && (
-          <Button type="button" variant="outline" onClick={onInvite} className="rounded-xl">
+          <Button type="button" variant="outline" onClick={onInvite}>
             <UserPlus className="mr-2 size-4" />
             Invite
           </Button>
         )}
         {role === 'owner' && (
-          <label className="text-muted-foreground inline-flex min-h-10 items-center gap-2 rounded-xl border px-3 text-xs">
+          <label className="text-muted-foreground inline-flex min-h-9 items-center gap-2 rounded-md border px-3 text-xs">
             <input
               type="checkbox"
               checked={room.allowGuests ?? false}

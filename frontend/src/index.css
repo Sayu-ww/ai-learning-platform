@@ -1,8 +1,9 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
 @import 'tailwindcss';
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'DM Sans', 'Segoe UI', sans-serif;
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
   --color-card: hsl(var(--card));
@@ -22,30 +23,307 @@
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
+  --color-success: hsl(var(--success));
+  --color-warning: hsl(var(--warning));
+  --color-live: hsl(var(--live));
 }
 
 :root {
   color-scheme: light;
-  --background: 220 33% 98%;
-  --foreground: 224 31% 12%;
+  --background: 220 20% 98%;
+  --foreground: 222 18% 13%;
   --card: 0 0% 100%;
-  --card-foreground: 224 31% 12%;
+  --card-foreground: 222 18% 13%;
   --popover: 0 0% 100%;
-  --popover-foreground: 224 31% 12%;
-  --primary: 250 76% 60%;
+  --popover-foreground: 222 18% 13%;
+  --primary: 221 83% 53%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 220 24% 95%;
-  --secondary-foreground: 224 31% 16%;
-  --muted: 220 24% 95%;
-  --muted-foreground: 220 10% 45%;
-  --accent: 250 100% 97%;
-  --accent-foreground: 250 60% 42%;
+  --secondary: 220 14% 94%;
+  --secondary-foreground: 222 18% 16%;
+  --muted: 220 14% 94%;
+  --muted-foreground: 220 8% 42%;
+  --accent: 220 75% 95%;
+  --accent-foreground: 221 70% 35%;
   --destructive: 0 72% 52%;
   --destructive-foreground: 0 0% 100%;
-  --border: 220 18% 90%;
-  --input: 220 18% 88%;
-  --ring: 250 76% 60%;
-  --radius: 0.875rem;
+  --border: 220 13% 87%;
+  --input: 220 13% 83%;
+  --ring: 221 83% 53%;
+  --success: 151 52% 34%;
+  --warning: 35 88% 43%;
+  --live: 4 72% 54%;
+  --radius: 0.5rem;
+}
+
+@layer utilities {
+  .auth-panel::after {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    content: '';
+    opacity: 0.08;
+    background-image:
+      linear-gradient(to right, currentColor 1px, transparent 1px),
+      linear-gradient(to bottom, currentColor 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: linear-gradient(to right, black, transparent 85%);
+  }
+
+  button .lucide,
+  a .lucide,
+  [role='button'] .lucide {
+    transform-origin: center;
+    transition:
+      transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      stroke-width 180ms ease,
+      color 160ms ease;
+  }
+
+  :where(button:not(:disabled), a, [role='button']):hover .lucide {
+    stroke-width: 2.15;
+    transform: translateY(-1px) scale(1.04);
+  }
+
+  :where(button:not(:disabled), a, [role='button']):active .lucide {
+    transform: scale(0.92);
+  }
+
+  button:hover .lucide-search,
+  a:hover .lucide-search {
+    transform: rotate(-9deg) scale(1.03);
+  }
+
+  button:hover .lucide-plus,
+  a:hover .lucide-plus {
+    transform: rotate(90deg);
+  }
+
+  button:hover .lucide-send,
+  a:hover .lucide-send,
+  button:hover .lucide-arrow-up-right,
+  a:hover .lucide-arrow-up-right {
+    transform: translate(2px, -2px) rotate(-8deg);
+  }
+
+  button:hover .lucide-arrow-right,
+  a:hover .lucide-arrow-right,
+  button:hover .lucide-log-out,
+  a:hover .lucide-log-out {
+    transform: translateX(2px);
+  }
+
+  button:hover .lucide-book-open,
+  a:hover .lucide-book-open {
+    transform: rotate(-4deg) scale(1.05);
+  }
+
+  button:hover .lucide-door-open,
+  a:hover .lucide-door-open {
+    transform: translateX(2px) scaleX(1.03);
+  }
+
+  button:hover .lucide-trash-2,
+  a:hover .lucide-trash-2 {
+    transform: rotate(5deg) translateY(-1px);
+  }
+
+  button:hover .lucide-mic,
+  button:hover .lucide-mic-off,
+  button[aria-pressed='true'] .lucide-mic,
+  button[aria-pressed='true'] .lucide-mic-off {
+    transform: scale(1.08);
+  }
+
+  button[aria-expanded='true'] .lucide-chevron-down,
+  button[aria-pressed='true'] .lucide-chevron-down {
+    transform: rotate(180deg);
+  }
+
+  button:hover .lucide-paperclip,
+  a:hover .lucide-paperclip {
+    transform: rotate(-18deg);
+  }
+
+  button:hover .lucide-x,
+  a:hover .lucide-x {
+    transform: rotate(90deg);
+  }
+
+  button:hover .lucide-sun,
+  a:hover .lucide-sun {
+    transform: rotate(35deg);
+  }
+
+  button:hover .lucide-moon,
+  a:hover .lucide-moon {
+    transform: rotate(-16deg) translateY(-1px);
+  }
+
+  button:hover .lucide-upload,
+  a:hover .lucide-upload,
+  button:hover .lucide-download,
+  a:hover .lucide-download {
+    transform: translateY(-2px);
+  }
+
+  button:hover .lucide-folder-plus,
+  a:hover .lucide-folder-plus,
+  button:hover .lucide-folder-kanban,
+  a:hover .lucide-folder-kanban {
+    transform: translateY(-1px) scale(1.05);
+  }
+
+  button:hover .lucide-pencil,
+  a:hover .lucide-pencil,
+  button:hover .lucide-edit-3,
+  a:hover .lucide-edit-3 {
+    transform: rotate(-9deg) translateY(-1px);
+  }
+
+  button:hover .lucide-copy,
+  a:hover .lucide-copy,
+  button:hover .lucide-files,
+  a:hover .lucide-files {
+    transform: translate(-1px, -1px);
+  }
+
+  button:hover .lucide-play,
+  a:hover .lucide-play,
+  button:hover .lucide-skip-forward,
+  a:hover .lucide-skip-forward {
+    transform: translateX(2px) scale(1.04);
+  }
+
+  button:hover .lucide-pause,
+  a:hover .lucide-pause {
+    transform: scale(0.9);
+  }
+
+  button:hover .lucide-more-horizontal,
+  a:hover .lucide-more-horizontal,
+  button[aria-expanded='true'] .lucide-more-horizontal {
+    transform: rotate(90deg);
+  }
+
+  button:hover .lucide-refresh-cw,
+  a:hover .lucide-refresh-cw,
+  button:hover .lucide-loader-circle,
+  a:hover .lucide-loader-circle {
+    transform: rotate(45deg);
+  }
+
+  button:hover .lucide-eye,
+  a:hover .lucide-eye,
+  button:hover .lucide-eye-off,
+  a:hover .lucide-eye-off {
+    transform: scale(1.08);
+  }
+
+  button:hover .lucide-video,
+  a:hover .lucide-video,
+  button:hover .lucide-camera,
+  a:hover .lucide-camera {
+    transform: scale(1.05);
+  }
+
+  button:hover .lucide-message-circle,
+  a:hover .lucide-message-circle,
+  button:hover .lucide-bot,
+  a:hover .lucide-bot {
+    transform: translateY(-1px) rotate(-4deg);
+  }
+
+  button:hover .lucide-user-round,
+  a:hover .lucide-user-round,
+  button:hover .lucide-users,
+  a:hover .lucide-users {
+    transform: translateY(-1px) scale(1.04);
+  }
+
+  button:hover .lucide-list-video,
+  a:hover .lucide-list-video,
+  button:hover .lucide-file-stack,
+  a:hover .lucide-file-stack {
+    transform: translateY(-1px);
+  }
+
+  .animated-icon {
+    flex: none;
+    transform-origin: center;
+    transition:
+      transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      color 160ms ease;
+  }
+
+  .animated-icon--turn {
+    transform-origin: 50% 50%;
+  }
+
+  button:not(:disabled):hover .animated-icon--turn,
+  a:hover .animated-icon--turn {
+    transform: rotate(-12deg);
+  }
+
+  button:not(:disabled):hover .animated-icon--nudge,
+  a:hover .animated-icon--nudge {
+    transform: translateX(2px);
+  }
+
+  button:not(:disabled):hover .animated-icon--lift,
+  a:hover .animated-icon--lift {
+    transform: translateY(-2px);
+  }
+
+  button:not(:disabled):hover .animated-icon--send,
+  a:hover .animated-icon--send {
+    transform: translate(2px, -2px) rotate(-8deg);
+  }
+
+  button:not(:disabled):hover .animated-icon--search,
+  a:hover .animated-icon--search {
+    transform: rotate(-8deg) scale(1.04);
+  }
+
+  button:not(:disabled):hover .animated-icon--press,
+  a:hover .animated-icon--press {
+    transform: scale(1.08);
+  }
+
+  button:not(:disabled):active .animated-icon,
+  a:active .animated-icon {
+    transform: scale(0.92);
+  }
+
+  button[aria-pressed='true'] .animated-icon--toggle,
+  button[aria-expanded='true'] .animated-icon--toggle,
+  a[aria-current='page'] .animated-icon--toggle {
+    transform: rotate(12deg);
+  }
+
+  button[aria-busy='true'] .animated-icon--loading {
+    animation: icon-loading 1.2s linear infinite;
+  }
+
+  @keyframes icon-loading {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  :focus-visible > .animated-icon {
+    color: hsl(var(--primary));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
 @layer base {
@@ -60,6 +338,11 @@
 
   body {
     @apply bg-background text-foreground m-0 min-h-screen min-w-0 font-sans antialiased;
+  }
+
+  ::selection {
+    color: hsl(var(--primary-foreground));
+    background: hsl(var(--primary));
   }
 
   #root {

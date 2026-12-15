@@ -1,3 +1,4 @@
+import { AlertCircle } from 'lucide-react';
 import { Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/ui';
 import { useOrganizationSpacesQuery } from '../service/organizations.query';
 import { useOrganizationWorkspaceStore } from '../service/organization-workspace.store';
@@ -17,14 +18,20 @@ export function WorkspaceSwitcher() {
 
   if (isError) {
     return (
-      <p role="alert" className="text-destructive text-xs">
-        Workspaces could not be loaded.
-      </p>
+      <span
+        role="alert"
+        aria-label="Workspaces could not be loaded"
+        title="Workspaces could not be loaded"
+        className="text-destructive inline-flex items-center gap-1 text-xs"
+      >
+        <AlertCircle aria-hidden="true" className="size-4 shrink-0" />
+        <span className="max-sm:hidden">Workspaces could not be loaded.</span>
+      </span>
     );
   }
 
   return (
-    <div className="min-w-40">
+    <div className="min-w-0 max-sm:w-32 sm:min-w-40">
       <Label htmlFor="active-workspace" className="sr-only">
         Active learning space
       </Label>
@@ -36,9 +43,9 @@ export function WorkspaceSwitcher() {
         <SelectTrigger
           id="active-workspace"
           aria-label="Active learning space"
-          className="max-w-64 rounded-xl"
+          className="max-w-full rounded-lg"
         >
-          <SelectValue />
+          <SelectValue className="truncate" />
         </SelectTrigger>
         <SelectContent>
           {selectableSpaces.map((space) => (

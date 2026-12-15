@@ -17,13 +17,12 @@ export function CourseList({ courses, selectedId, onSelect, onCreate }: Props) {
         <button
           type="button"
           onClick={onCreate}
-          className="border-border bg-card hover:border-primary/50 hover:bg-accent/30 focus-visible:ring-ring flex min-h-44 w-64 shrink-0 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed p-5 text-center outline-none transition-colors focus-visible:ring-2"
+          className="border-border bg-card hover:border-primary/50 hover:bg-accent/30 focus-visible:ring-ring flex h-52 w-56 shrink-0 flex-col items-center justify-center gap-3 rounded-lg border border-dashed p-4 text-center outline-none transition-colors focus-visible:ring-2"
         >
           <span className="bg-accent text-accent-foreground grid size-11 place-items-center rounded-xl">
             <Plus className="size-5" />
           </span>
           <span className="font-semibold">{t('courseEditor.createTileTitle')}</span>
-          <span className="text-muted-foreground text-sm">{t('courseEditor.createTileDescription')}</span>
         </button>
       )}
       {courses.map((course) => (
@@ -32,7 +31,7 @@ export function CourseList({ courses, selectedId, onSelect, onCreate }: Props) {
           type="button"
           aria-pressed={selectedId === course.id}
           onClick={() => onSelect(course.id)}
-          className={`bg-card hover:border-primary/40 hover:bg-accent/30 focus-visible:ring-ring flex min-h-44 w-64 shrink-0 flex-col items-start gap-3 rounded-2xl border p-5 text-left outline-none transition-colors focus-visible:ring-2 ${
+          className={`bg-card hover:border-primary/40 hover:bg-accent/30 focus-visible:ring-ring flex h-52 w-56 shrink-0 flex-col items-start gap-2 rounded-lg border p-4 text-left outline-none transition-colors focus-visible:ring-2 ${
             selectedId === course.id ? 'border-primary/50 bg-accent/30' : 'border-border'
           }`}
         >

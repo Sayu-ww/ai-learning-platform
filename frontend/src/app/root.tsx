@@ -22,7 +22,7 @@ export const meta: MetaFunction = () => [
     name: 'description',
     content: 'Learn at your own pace or join a study room and make progress together.',
   },
-  { name: 'theme-color', content: '#f5f6fa' },
+  { name: 'theme-color', content: '#f9f9fb' },
 ];
 
 export function Layout({ children }: { children: ReactNode }) {

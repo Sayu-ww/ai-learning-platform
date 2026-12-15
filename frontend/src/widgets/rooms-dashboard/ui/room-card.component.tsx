@@ -16,15 +16,16 @@ interface Props {
 export function RoomCard({ room, role, isMember, isJoining, onDelete, onJoin }: Props) {
   if (role) {
     return (
-      <Card className="hover:border-primary/40 hover:bg-accent/30 h-full rounded-2xl transition-colors">
-        <CardContent className="p-5">
-          <div className="flex items-start justify-between gap-3">
+      <Card className="hover:border-primary/40 hover:bg-accent/30 h-52 transition-colors">
+        <CardContent className="flex h-full flex-col p-4">
+          <div className="flex items-center justify-between gap-3">
             <Link
               to={`/rooms/${room.id}`}
-              className="bg-accent text-accent-foreground focus-visible:ring-ring grid size-11 place-items-center rounded-xl outline-none focus-visible:ring-2"
+              className="bg-accent text-accent-foreground focus-visible:ring-ring grid size-9 place-items-center rounded-lg outline-none focus-visible:ring-2"
               aria-label={`Open ${room.name}`}
+              title={`Open ${room.name}`}
             >
-              <DoorOpen className="size-5" />
+              <DoorOpen className="size-[18px]" />
             </Link>
             <div className="flex items-center gap-2">
               <RoomVisibility type={room.type} />
@@ -47,12 +48,12 @@ export function RoomCard({ room, role, isMember, isJoining, onDelete, onJoin }: 
             to={`/rooms/${room.id}`}
             className="focus-visible:ring-ring block rounded-md outline-none focus-visible:ring-2"
           >
-            <h3 className="mt-5 truncate font-semibold">{room.name}</h3>
-            <p className="text-muted-foreground mt-2 min-h-10 text-sm leading-5">
+            <h3 className="mt-3 truncate text-sm font-semibold">{room.name}</h3>
+            <p className="text-muted-foreground mt-1 line-clamp-1 min-h-5 text-sm">
               {room.description || 'A shared space to learn and exchange ideas.'}
             </p>
           </Link>
-          <div className="text-muted-foreground mt-5 flex items-center justify-between border-t pt-4 text-xs">
+          <div className="text-muted-foreground mt-auto flex items-center justify-between border-t pt-3 text-xs">
             <span className="inline-flex items-center gap-1.5">
               <Users className="size-3.5" />
               {role}
@@ -61,7 +62,7 @@ export function RoomCard({ room, role, isMember, isJoining, onDelete, onJoin }: 
               to={`/rooms/${room.id}`}
               className="text-primary inline-flex items-center gap-2 text-sm font-semibold"
             >
-              Open room
+              Open
               <ArrowRight className="size-4" />
             </Link>
           </div>
@@ -71,13 +72,13 @@ export function RoomCard({ room, role, isMember, isJoining, onDelete, onJoin }: 
   }
 
   return (
-    <Card className="hover:border-primary/40 hover:bg-accent/30 h-full rounded-2xl transition-colors">
-      <CardContent className="flex h-full flex-col p-5">
-        <span className="bg-muted text-muted-foreground grid size-11 place-items-center rounded-xl">
-          <Users className="size-5" />
+    <Card className="hover:border-primary/40 hover:bg-accent/30 h-52 transition-colors">
+      <CardContent className="flex h-full flex-col p-4">
+        <span className="bg-muted text-muted-foreground grid size-9 place-items-center rounded-lg">
+          <Users className="size-4" />
         </span>
-        <h3 className="mt-5 truncate font-semibold">{room.name}</h3>
-        <p className="text-muted-foreground mt-2 flex-1 text-sm leading-5">
+        <h3 className="mt-3 truncate text-sm font-semibold">{room.name}</h3>
+        <p className="text-muted-foreground mt-1 line-clamp-2 flex-1 text-sm leading-5">
           {room.description || 'Join this room and learn with the community.'}
         </p>
         <Button
@@ -85,7 +86,7 @@ export function RoomCard({ room, role, isMember, isJoining, onDelete, onJoin }: 
           variant={isMember ? 'outline' : 'default'}
           disabled={isJoining}
           onClick={onJoin}
-          className="mt-5 w-full rounded-xl"
+          className="mt-4 w-full"
         >
           {isJoining ? 'Joining...' : isMember ? 'Open room' : 'Join room'}
           <ArrowRight className="ml-2 size-4" />
